@@ -98,11 +98,16 @@
   // a few pencil wisps from the chimney (her S05): shared by the full breeze and the phone gusts
   function smoke(G, at, n, add) {
     const H = G.H, k = G.k, chx = H.l + H.w * .768, chy = H.t + H.h * .03;
+    // 12-20 (Ivy: thicker smoke): each puff is now a wisp plus a slightly larger twin a breath behind it, a touch bigger and
+    // darker, so the column reads fuller; same drift, same calm timing
     for (let i = 0; i < n; i++) {
-      const st = P.S05, s = R(.5, .7), fx = i === 2 && rng() < .5;
+      const st = P.S05, s = R(.6, .8), fx = i === 2 && rng() < .5, t0 = at + i * R(.8, 1.1);
       const ox = (fx ? st.w - 130 : 130) * k * s, oy = 404 * k * s;
-      add('S05', { x: chx - ox + R(-3, 3) * k, y: chy - oy, k: k * s, fx, fy: false, rot: R(6, 14), t0: at + i * R(.8, 1.1),
-        dur: R(2.3, 2.9), win: R(.34, .44), lag: .15, dx: R(18, 30) * k, dy: -R(18, 32) * k, op: R(.75, .95), mw: 13, org: [ox, oy], fade: .42 });
+      add('S05', { x: chx - ox + R(-3, 3) * k, y: chy - oy, k: k * s, fx, fy: false, rot: R(6, 14), t0,
+        dur: R(2.3, 2.9), win: R(.34, .44), lag: .15, dx: R(18, 30) * k, dy: -R(18, 32) * k, op: R(.88, 1), mw: 13, org: [ox, oy], fade: .42 });
+      const s2 = s * R(1.08, 1.18), ox2 = (fx ? st.w - 130 : 130) * k * s2, oy2 = 404 * k * s2;
+      add('S05', { x: chx - ox2 + R(2, 6) * k, y: chy - oy2, k: k * s2, fx: !fx, fy: false, rot: R(10, 18), t0: t0 + R(.12, .22),
+        dur: R(2.5, 3.1), win: R(.36, .46), lag: .15, dx: R(20, 34) * k, dy: -R(22, 36) * k, op: R(.7, .85), mw: 13, org: [ox2, oy2], fade: .42 });
     }
   }
   function smallGust() {

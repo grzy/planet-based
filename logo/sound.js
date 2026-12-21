@@ -466,12 +466,12 @@
     const onTrack = e => e.target && e.target.closest && e.target.closest('.pbs');
     addEventListener('pointerdown', e => { if (onTrack(e)) { dragging = true; lastStep = null; clearTimeout(settleT); setTimeout(() => noteFor(tNow(), true), 30); } }, true);
     addEventListener('pointermove', () => { if (dragging) noteFor(tNow()); }, { passive: true });
-    const up = () => { if (!dragging) return; dragging = false; clearTimeout(settleT); settleT = setTimeout(chord, 380); };   // after the soft pull onto a mode
+    const up = () => { if (!dragging) return; dragging = false; clearTimeout(settleT); };   // 12-20 (Ivy): no chord after letting go; the notes while dragging are enough
     addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
     addEventListener('keydown', e => {
       if (!onTrack(e) || !/^(Arrow|Page|Home|End)/.test(e.key)) return;
       setTimeout(() => noteFor(tNow(), true), 0);
-      clearTimeout(settleT); if (/^(Page|Home|End)/.test(e.key)) settleT = setTimeout(chord, 380);
+      clearTimeout(settleT);   // 12-20 (Ivy): no settle chord for keys either
     }, true);
   })();
 
@@ -514,7 +514,7 @@
         try {
           const d = (opt && typeof opt === 'object' && opt.delay || 0) / 1000;
           const id = this.id, cl = this.classList;
-          if ((id === 'flipBig' || id === 'flipSmall') && Array.isArray(kf) && kf.length > 3 && String(kf[1].transform || '').includes('rotate')) later(d + .3, () => flower(id === 'flipBig' ? 'big' : 'small', .5));   // the wind nods it: one soft note
+          if ((id === 'flipBig' || id === 'flipSmall') && Array.isArray(kf) && kf.length > 3 && String(kf[1].transform || '').includes('rotate')) {}   // 12-20 (Ivy): the wind nodding the flowers plays nothing now (too many sounds)
           else if (cl && cl.contains('pt-sway') && Array.isArray(kf) && kf.length > 4) later(d + .4, treeRoll);
           else if (this.closest && this.closest('#smiley') && Array.isArray(kf) && kf[0] && kf[0].strokeDashoffset === '1') {
             const paths = [...this.closest('svg').querySelectorAll('path')], i = paths.indexOf(this);   // eye, smile, tongue, wink
@@ -557,7 +557,7 @@
         });
       }, { passive: true });
       const tree = document.getElementById('potTree');
-      if (tree) { tree.addEventListener('pointerdown', treeRoll); tree.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') treeRoll(); }); }
+      if (tree) tree.addEventListener('pointerdown', treeRoll);   // 12-20 (Ivy): no sound on hover any more; a tap still plays the roll
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
     addEventListener('load', wire);

@@ -14,7 +14,7 @@
   let GOLD = TONES.base[0], MID = TONES.base[1], PALE = TONES.base[2];
   const LEAF = { a: .55, v: .3, hi: .93, mid: .62, edge: .3 };        // light leaf
   const WIN = 700, NEED = .8, RISE = 120, HOLD = 1200, FADE = 600, COOL = 8000, BLOOM = 320;   // 11-18 (Ivy): back quickly, 0.6 s
-  const TYPE = '.hero .mark, .hero .dateline b, .hero .thesis';   // the logo (closed or open), the studio line, the thesis (the hint is gold already)
+  const TYPE = '.hero .mark, .hero .dateline b, .hero .thesis, .hero .hs-hint';   // the logo, the studio line, the thesis, and (12-20 Ivy) "It's all an instrument.", now in the ground's ink
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   let cv = null, g = null, layer = null, dpr = 1, raf = 0, moment = null, lastMoment = -1e9;
   let hits = [], lastX = null, dirSign = 0, sweepId = null;

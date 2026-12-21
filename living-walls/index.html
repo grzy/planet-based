@@ -161,14 +161,15 @@ body::after{
   transform:translate(-50%,-.4525em)} /* .3625em (half the ascender band) - .815em (baseline in the box) */
 .arm-sub .arm-hp,.arm-sub .arm-go{position:absolute;white-space:nowrap;line-height:1;margin:0}
 .arm-sub .arm-hp{left:0;transform:translateX(-50%);
-  font-size:11px;letter-spacing:.05em;padding-left:.05em;   /* its own quiet voice, so it never reads as a nav link */
+  font-size:11px;letter-spacing:.02em;padding-left:.02em;   /* lowercase stays near its natural spacing; only caps get tracked */
   translate:0 .8px;                                         /* Chrome rounds the 11px mono's ascent; measured .8px high without this */
   text-shadow:0 1px 3px #000,0 0 12px rgba(0,0,0,.85);      /* keeps its shape over bright flowers */
-  top:calc(-50vh + var(--top-base) - .84em)}
+  top:calc(var(--T)*.6445 + 22px + 13px + 12px)}           /* 12-20 (Ivy, final): third line, under the call */
 .arm-sub .arm-go{left:0;transform:translateX(-50%);
-  font-size:13px;font-weight:500;letter-spacing:.3em;padding-left:.3em;translate:0 .6px;   /* outranks the footer links */
-  top:calc(50vh - var(--foot-base) - .84em)}
-@media (max-width:900px){.arm-sub .arm-go{letter-spacing:.2em;padding-left:.2em}}   /* keeps clear air from the footer links */
+  font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.16em;padding-left:.16em;translate:0 .6px;
+  /* 12-20 (Ivy): sits under the title. Small caps-height label: caps tracked ~.16em (mono's own advance is already open);
+     the left padding balances the trailing tracking so the INK is centred */
+  top:calc(var(--T)*.6445 + 22px)}   /* second line, right under the title. .6445em = title baseline (.3625em) + g tail (.282em) */
 /* the sequence: title alone, then the note, then the call once the intro ring has settled (JS adds the classes) */
 .arm-sub .arm-hp,.arm-sub .arm-go{opacity:0;transition:opacity 1.5s ease}
 .center.note-in .arm-hp{opacity:.8}
@@ -323,8 +324,8 @@ footer{
   <a class="brand-home" href="/" aria-label="planetbased.io home"><h1>planetbased.io</h1></a>
 </header>
 <nav class="topnav">
-  <a href="/">home</a>
-  <a id="contactCopy">contact</a>
+  <a href="/">Home</a>
+  <a id="contactCopy">Contact</a>
 </nav>
 
 <main class="stage">
@@ -339,7 +340,7 @@ footer{
     <div class="wall-place" id="wallPlace"></div>
     <div class="center" id="center">
       <button class="arm" id="arm">Living Walls</button>
-      <div class="arm-sub" id="armSub"><span class="arm-hp">headphones recommended</span><span class="arm-go">Click to begin</span></div>
+      <div class="arm-sub" id="armSub"><span class="arm-hp">Headphones recommended</span><span class="arm-go">Click to begin</span></div>
     </div>
     <div class="chip" id="chip">
       <canvas class="chip__wave" id="chipWave"></canvas>
@@ -360,8 +361,8 @@ footer{
 
 <footer>
   <nav class="tucked">
-    <a id="creditsToggle">sound credits</a>
-    <a id="buildToggle">build details</a>
+    <a id="creditsToggle">Sound credits</a>
+    <a id="buildToggle">Build details</a>
   </nav>
   <p class="foot-note"><a href="https://instagram.com/planetbased" target="_blank" rel="noopener">@planetbased</a></p>
 </footer>
@@ -375,12 +376,14 @@ footer{
   <div class="mm-inner">
     <p class="mm-eyebrow"><a class="brand-home" href="/">planetbased.io</a></p>
     <h2 class="mm-title">Living Walls</h2>
-    <p class="mm-sub">Real recordings of animals<span class="mm-hp">best on a desktop, with headphones</span></p>
+    <p class="mm-sub">Real recordings of animals<span class="mm-hp">Best on a desktop, with headphones</span></p>
     <a class="mm-contact" id="contactCopyM">hi@planetbased.io</a>
   </div>
 </div>
 
 <script>
+const cap = t => t ? t.replace(/^([ʻ‘’']?)(\p{L})/u, (m, okina, ch) => okina + ch.toLocaleUpperCase()) : t;   /* ʻokina stays first: ʻapapane becomes ʻApapane */   /* 12-20 (Ivy): sentence case everywhere (Apple style), except the planetbased.io and @planetbased names */
+
 (() => {
 /* ═══════════ the atlas: four walls, each a place you can travel to ═══════════
    label = the name as it lives on the wall, in its own language.
@@ -558,7 +561,7 @@ function buildVoices(){
     const el = document.createElement('div');
     el.className = 'voice'; el.dataset.id = z.id;
     el.style.setProperty('--vcol', z.wave.col);
-    z.letters = [...z.label].map(ch => {
+    z.letters = [...cap(z.label)].map(ch => {
       const s = document.createElement('span');
       s.className = 'voice__l';
       s.textContent = ch === ' ' ? ' ' : ch;
@@ -821,8 +824,8 @@ let introPhase = 'ripple';        /* ripple → wait → entering → place → 
 /* 11-14 (Ivy): a sequence. The title appears alone and holds (~3 beats), then the note fades in
    (top row), then the call (footer row), but only once the intro ring has fully settled.
    A click works at ANY point (arm() only needs introPhase 'wait'); reduced motion shows all three at once. */
-const NOTE_AFTER = 3000;    /* ms after the title starts to fade in */
-const GO_AFTER_NOTE = 1400; /* ms after the note, at the earliest */
+const NOTE_AFTER = 900;     /* ms after the title starts to fade in (12-20 Ivy: was 3000, too late) */
+const GO_AFTER_NOTE = 350;  /* ms after the note, at the earliest */
 const GO_FALLBACK = 9000;   /* ms safety net, only if the ring's end signal never comes (stalled loop) */
 let onRippleSettled = null; /* fired by the main loop once the burst is over and the ring has faded to nothing */
 function beginIntro(){
@@ -843,8 +846,8 @@ function beginIntro(){
     center.classList.add('show');    /* the title fades in alone, over the settling ripple */
     setTimeout(() => {
       if (introPhase !== 'wait') return;
-      noteShown = true; center.classList.add('note-in');
-      setTimeout(showGo, GO_AFTER_NOTE);
+      noteShown = true; ringDone = true; showGo();                          /* 12-20 (final): the call first, right under the title */
+      setTimeout(() => center.classList.add('note-in'), GO_AFTER_NOTE);     /* then the headphones note under it */
     }, NOTE_AFTER);
     setTimeout(() => { ringDone = true; showGo(); }, GO_FALLBACK);
   }, 1700);
@@ -863,7 +866,7 @@ async function arm(){
     /* no place name in the center -- the bottom "Hawaiʻi · 1/4" label does that work.
        just the hint, nudged up a touch, gone the moment you move. */
     armBtn.style.display = 'none';
-    armSub.textContent = wall().cast.length ? 'hover a name to listen' : 'voices coming soon';
+    armSub.textContent = wall().cast.length ? 'Hover a name to listen' : 'Voices coming soon';
     center.classList.add('hint');
     center.classList.add('show');
     introPhase = 'place';
@@ -997,11 +1000,11 @@ function showChip(z){
   const p = zonePx(z);
   /* the word on the wall is the name -- the card just adds the proof */
   chipBody.innerHTML = z.soon
-    ? `<span class="sci">${z.en}${z.sci ? ' ✺ '+z.sci : ''}</span><br>` +
-      `<span class="soon">voice coming soon</span><br>` +
+    ? `<span class="sci">${cap(z.en)}${z.sci ? ' ✺ '+z.sci : ''}</span><br>` +
+      `<span class="soon">Voice coming soon</span><br>` +
       `<span class="sci">${z.loc || ''}</span>`
-    : `<span class="sci">${z.en} ✺ ${z.sci}</span><br>` +
-      `rec. ${z.rec} ✺ ${z.loc}<br>` +
+    : `<span class="sci">${cap(z.en)} ✺ ${z.sci}</span><br>` +
+      `Rec. ${z.rec} ✺ ${z.loc}<br>` +
       `<a href="${z.xc}" target="_blank" rel="noopener">${z.srcName || 'xeno-canto'} ↗</a> <span class="sci">${z.lic}</span>`;
   waveC.width = 300*DPR; waveC.height = 34*DPR;
   /* dock the card right under the name -- tight to it */
@@ -1245,10 +1248,10 @@ function buildCredits(){
      list just carries the essential credit -- who, where, source, license. */
   panel.innerHTML = head +
     CAST.map(z => z.soon
-      ? `<p class="credits__row"><span class="name">${z.label}</span> <span class="lic">${z.loc||''}</span><br>` +
+      ? `<p class="credits__row"><span class="name">${cap(z.label)}</span> <span class="lic">${z.loc||''}</span><br>` +
         `<span class="lic">voice coming soon${z.src ? ' ✺ '+z.src : ''}</span></p>`
-      : `<p class="credits__row"><span class="name">${z.label}</span> <span class="lic">${z.loc}</span><br>` +
-        `rec. ${z.rec} ✺ <a href="${z.xc}" target="_blank" rel="noopener">${z.srcName || 'xeno-canto'} ↗</a> <span class="lic">${z.lic}</span></p>`
+      : `<p class="credits__row"><span class="name">${cap(z.label)}</span> <span class="lic">${z.loc}</span><br>` +
+        `Rec. ${z.rec} ✺ <a href="${z.xc}" target="_blank" rel="noopener">${z.srcName || 'xeno-canto'} ↗</a> <span class="lic">${z.lic}</span></p>`
     ).join('');
 }
 buildCredits();
@@ -1271,14 +1274,14 @@ const contactCopy = document.getElementById('contactCopy');
 contactCopy.addEventListener('click', () => {
   navigator.clipboard.writeText('hi@planetbased.io').then(() => {
     contactCopy.textContent = 'hi@planetbased.io ✺ copied';
-    setTimeout(() => contactCopy.textContent = 'contact', 1800);
+    setTimeout(() => contactCopy.textContent = 'Contact', 1800);
   }).catch(() => { location.href = 'mailto:hi@planetbased.io'; });
 });
 /* mobile screen's contact -- tap to copy the same email */
 const contactCopyM = document.getElementById('contactCopyM');
 if (contactCopyM) contactCopyM.addEventListener('click', () => {
   navigator.clipboard.writeText('hi@planetbased.io').then(() => {
-    contactCopyM.textContent = 'copied ✺ hi@planetbased.io';
+    contactCopyM.textContent = 'Copied ✺ hi@planetbased.io';
     setTimeout(() => contactCopyM.textContent = 'hi@planetbased.io', 1800);
   }).catch(() => { location.href = 'mailto:hi@planetbased.io'; });
 });
