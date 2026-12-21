@@ -959,6 +959,13 @@ function goToWall(dir){
 }
 arrowPrev.addEventListener('click', () => goToWall(-1));
 arrowNext.addEventListener('click', () => goToWall(1));
+/* 12-21 (Ivy): ← and → move between walls too, once the arrows are showing */
+addEventListener('keydown', (e) => {
+  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey) return;
+  const b = e.key === 'ArrowRight' ? arrowNext : arrowPrev;
+  if (!b.classList.contains('on')) return;
+  e.preventDefault(); b.click();
+});
 
 let active=null, activeAmt=0, fadeTimer=null;
 function activate(z){
