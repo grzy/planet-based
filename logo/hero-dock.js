@@ -36,6 +36,7 @@
     if (!loose) return; loose = false;
     rig.style.transformStyle = objs.style.transformStyle = objs.style.overflow = shade.style.display = '';
     [...PARTS.map(p => p.el), bee].forEach(e => { if (e) e.style.transform = e.style.willChange = e.style.transformOrigin = ''; });
+    PARTS.forEach(p => { p.o = ''; p.el.style.removeProperty('--own'); });
   }
   function strip() { rig.style.transform = ''; k = 1; settle(); }
   function flat(fn) { if (bare || !on || s <= 0) return fn(); bare = true; strip(); try { return fn(); } finally { bare = false; paint(); } }
@@ -82,7 +83,8 @@
       // lean about the card's own tilt line, then spin flat: a cutout never stretches
       const T = `translate3d(${dx.toFixed(2)}px,${dy.toFixed(2)}px,${Z.toFixed(2)}px) rotate(${rz.toFixed(2)}deg) rotateX(${(-lean).toFixed(2)}deg) rotate(${(r - rz).toFixed(2)}deg) scale(${z.toFixed(4)})`;
       el.style.willChange = 'transform'; el.style.transform = T + ' ' + p.own;
-      shade.children[i].style.cssText = `left:${c.x - w / 2}px;top:${c.y - h / 2}px;width:${w}px;height:${h}px;opacity:${(up * .85).toFixed(3)};transform:translate(${(dx + Z * .16).toFixed(2)}px,${(dy + Z * .34).toFixed(2)}px) scale(${(z * (1 + Z / H * .9)).toFixed(4)})`;
+      const own = (1 - Math.round(up * 14) * .05).toFixed(2); if (p.o !== own) { p.o = own; el.style.setProperty('--own', own); }   // its edge shadow stays behind on the card
+      shade.children[i].style.cssText = `left:${c.x - w / 2}px;top:${c.y - h / 2}px;width:${w}px;height:${h}px;opacity:${(up * .85).toFixed(3)};transform:translate(${(dx + Z * .16).toFixed(2)}px,${(dy + Z * .34).toFixed(2)}px) scale(${(z * (1.1 + Z / H * .9)).toFixed(4)})`;
       if (bee && p.sel === '.dahlia') {                                           // the bee rides its flower
         const bw = bee.offsetWidth / 2, bh = bee.offsetHeight / 2, qx = bee.offsetLeft + bw - c.x, qy = bee.offsetTop + bh - c.y;
         bee.style.willChange = 'transform'; bee.style.transformOrigin = `${(bw - qx).toFixed(1)}px ${(bh - qy).toFixed(1)}px`;

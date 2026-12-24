@@ -330,7 +330,7 @@ html[data-font="cormorant"]{--serif:"Cormorant Garamond",Georgia,serif;--capw:54
 }   /* 11-14: the taller phone hero keeps its thesis and slider in the first screen */
 .objs{position:absolute;left:0;top:0;width:100%;height:100svh;min-height:560px;container-type:size;z-index:6;pointer-events:none;overflow:hidden}
 .obj{position:absolute;height:auto}
-.shadow{filter:drop-shadow(0 1.6cqh 2cqh rgba(20,44,28,.34)) drop-shadow(0 .3cqh .4cqh rgba(20,44,28,.26))}
+.shadow{filter:drop-shadow(0 1.6cqh 2cqh rgba(20,44,28,calc(.34 * var(--own,1)))) drop-shadow(0 .3cqh .4cqh rgba(20,44,28,calc(.26 * var(--own,1))))}   /* --own: 1 at rest; hero-dock.js fades it while a cutout is off the card */
 .sun{position:absolute;left:calc(61cqw - min(38cqh,24cqw) / 2);top:calc(40cqh - min(38cqh,24cqw) / 2);width:min(38cqh,24cqw);height:min(38cqh,24cqw)}
 .sun .jit{position:absolute;inset:0;will-change:transform}
 .sun img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:translate(var(--dx,0%),var(--dy,0%)) scale(var(--k,1))}
@@ -366,8 +366,8 @@ html:not(.has-dock) :is(.plate[data-k="song"],.dock-card){display:none}
 :is(.plate[data-k="song"],.dock-card) .media{background:none}
 .has-dock .hs-hint{filter:opacity(1);transition:opacity .8s ease,filter .35s ease}.has-dock.dock-far .hs-hint{filter:opacity(0)}   /* the card's title says it, so the small line leaves */
 /* the soft shadows under the cutouts while they are up */
-.dock-shade{position:absolute;inset:0;pointer-events:none;display:none;z-index:5;opacity:calc(.66 - .38 * var(--h-o,0))}   /* 12-23 (Ivy): lighter paint, lighter shadow; it follows the slider */
-.dock-shade i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(10,22,15,.55),rgba(10,22,15,.36) 45%,rgba(10,22,15,0));will-change:transform,opacity}
+.dock-shade{position:absolute;inset:0;pointer-events:none;display:none;z-index:5;opacity:calc(.4 - .24 * var(--h-o,0));--sh:color-mix(in srgb,rgb(10,22,15),rgb(84,60,34) calc(var(--h-o,0) * 100%))}   /* 12-23 (Ivy): lighter paint, lighter shadow; it follows the slider */
+.dock-shade i{position:absolute;border-radius:50%;will-change:transform,opacity;background:radial-gradient(closest-side,color-mix(in srgb,var(--sh) 55%,transparent),color-mix(in srgb,var(--sh) 47%,transparent) 20%,color-mix(in srgb,var(--sh) 31%,transparent) 42%,color-mix(in srgb,var(--sh) 14%,transparent) 64%,color-mix(in srgb,var(--sh) 4%,transparent) 84%,transparent)}
 :is(.plate[data-k="song"],.dock-card) .band dl div:first-child{flex:1.2 1 0}:is(.plate[data-k="song"],.dock-card) .band dl div.tools{flex:2.7 1 0}:is(.plate[data-k="song"],.dock-card) .band dl div:nth-child(3){flex:1.1 1 0}
 :is(.plate[data-k="song"],.dock-card) .band dl div:first-child dd{text-transform:none}   /* planetbased.io is always lowercase */
 
@@ -2457,7 +2457,7 @@ html.boot .pbs{visibility:hidden}
   };
 })();
 </script>
-<script src="logo/hero-dock.js?v=2"></script>
+<script src="logo/hero-dock.js?v=3"></script>
 <script src="breeze/hand.js?v=21"></script>
 <script src="breeze/copied.js?v=13"></script>
 <script src="breeze/tapme.js?v=13"></script>   <!-- 11-18 (Ivy): the hero's "⟵ tap!" -->
