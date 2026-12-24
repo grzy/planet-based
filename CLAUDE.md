@@ -5,7 +5,7 @@
 - Palette: studio green #356B47 (painted-canvas backdrop recolored, img/green-backdrop-4.webp), sea glass #B1D9DC, paper #F1F2E3, ink #0E1112. Type: Source Serif 4 (locked 11-12) + Ubuntu Sans Mono. pb monogram = outlined Source Serif.
 - Objects: Midjourney cutouts (sun, bees, newt, flowers, cottage, orange tree) in assets/cut, made with tools/lift.swift + tools/decontam.py; zoom-check every cutout on green AND paper.
 - The bird-sound wall lives at /living-walls/ (moved from the home page; <base href="/"> keeps its paths).
-- 12-23: the hero docks into the first project card on scroll and stays playable there (logo/hero-dock.js, desktop only). Anything that measures the hero in px must go through HeroDock.flat() or divide by HeroDock.k.
+- 12-23: the hero IS the first project card, seen close. On scroll it tips back like a table, the sun, flowers and bee lift off over their own shadows, and it lands as the card, still playable (logo/hero-dock.js, "laid back + loose", Ivy's pick; desktop only). One transform on #dockRig moves the frame and hero together. #dockCard repeats the song card's labels: change both. Anything that measures the hero in px must go through HeroDock.flat() or divide by HeroDock.k.
 - 12-23: the whole instrument follows the colour slider (logo/sound.js mix()): sun side = pops, moon side = the recordings (guitar cleaned and retuned), oatmeal = both. New voices reuse the file names, so bump the ?v= on the .m4a fetch when they change.
 - Next: Beekeeper + Living Walls videos, sound (real recordings, not synth), mobile pass.
 - Everything below this section is HISTORY from the July coming-soon build; the oatmeal ground and Bricolage wordmark are retired.
