@@ -223,7 +223,7 @@
   const decodeGuitar = () => {};
   function loadGuitar() {
     if (vFetching) return; vFetching = true;
-    VFILES.forEach(n => fetch(VDIR + n + '.m4a').then(r => r.ok ? r.arrayBuffer() : null).then(ab => { if (ab) { vRaw.set(n, ab); decodeVoices(); } }).catch(() => {}));
+    VFILES.forEach(n => fetch(VDIR + n + '.m4a?v=2').then(r => r.ok ? r.arrayBuffer() : null).then(ab => { if (ab) { vRaw.set(n, ab); decodeVoices(); } }).catch(() => {}));
   }
   // the lab's rule: fold the note by octaves into [lowest - 7, highest + 7] of the bank (or a given range), then the
   // nearest loaded sample, pitch-shifted to it
@@ -249,6 +249,22 @@
   // until a sample has loaded: a quiet sine in its place, so nothing ever waits
   function sine(m, t, a, d, pan = 0) { const out = panner(pan), os = ctx.createOscillator(), g = ctx.createGain(); os.type = 'sine'; os.frequency.value = mhz(m); env(g, t, a, .006, d); os.connect(g); g.connect(out); os.start(t); os.stop(t + d + .05); }
 
+  // ---------- the slider's sound (12-23, Ivy): the whole instrument changes with the colour ----------
+  // green, the sun: POPS, soft round tones, bright and upbeat. night, the moon: the RECORDINGS (guitar harmonics, gamelan,
+  // marimba, castanets). oatmeal, between them: both at once. The pops began as an accident: the plain sine that stood in
+  // until the recordings had loaded, which Ivy liked on its own. ?flip=1 swaps the two ends
+  const FLIP = /[?&]flip=1/.test(location.search);
+  const recOf = () => { if (OLD) return 1; let n = Math.max(0, Math.min(1, (window.PBM ? PBM.t : 0) / 2)); if (FLIP) n = 1 - n; return n < .02 ? 0 : n > .98 ? 1 : n; };
+  const mix = has => { if (!has) return [0, 1]; const a = recOf() * Math.PI / 2; return [Math.sin(a), Math.cos(a)]; };   // [recorded, pop], equal power; no recording yet: all pop
+  // levels, so the slider never jumps in loudness (measured on the same strum, flowers and logo run at each end)
+  const POP = 1.2, POP_G = 2, POP_L = 1.7, REC_G = 1.1, REC_L = .8;
+  // a pop: the tone slides up into its note, like a bubble, and is gone (the sun and the slider)
+  function pop(m, t, a, d, pan = 0) {
+    const out = panner(pan), os = ctx.createOscillator(), g = ctx.createGain(), f = mhz(m); os.type = 'sine';
+    os.frequency.setValueAtTime(f * .72, t); os.frequency.exponentialRampToValueAtTime(f, t + .045);
+    env(g, t, a, .005, d); os.connect(g); g.connect(out); os.start(t); os.stop(t + d + .06);
+  }
+
   // ---------- the voices ----------
   // a string re-plucked damps its last voice (30 ms), as a real string does; and at most 32 voices sound at once
   const ringing = new Map(), voices = [];
@@ -261,6 +277,11 @@
     if (key != null) ringing.set(key, g);
     voices.push(g); if (voices.length > CAP) { const v = voices.shift(); hold(v.gain, t); v.gain.setTargetAtTime(.00001, t, STEAL); }
   }
+  const flourish = (k, m, t, pan) => {
+    const [rec, tone] = mix(k);
+    if (rec > .001) sample(k.name, t, { rate: k.rate, gain: .3 * .7 * REC_L * rec, pan, dur: 3 });
+    if (tone > .001) sine(m - 12, t, .04 * POP_L * tone, .5, pan);
+  };
   const V = {
     g(step, o) {                                    // STRINGS: natural guitar harmonics (glassy, bell-like)
       const m = o.midi != null ? o.midi : midi(step, o.down), t = when(.016, !o.replay), k = pick('hrm', m);
@@ -273,45 +294,53 @@
         gain = .26 * Math.pow(Math.min(.9, o.amp || .6), 1.4) / Math.sqrt(Math.max(1, dens.length / 3));
         key = o.key != null ? o.key : 'g' + Math.round(k ? k.m : m);   // the damper follows the string, not the pitch
       }
-      if (k) { sample(k.name, t, { rate: k.rate, gain, pan: o.pan || 0, dur: 3, key }); return; }
-      sine(m + 12, t, gain / 6, 1.6, o.pan || 0);
+      const [rec, tone] = mix(k);
+      if (rec > .001) sample(k.name, t, { rate: k.rate, gain: gain * REC_G * rec, pan: o.pan || 0, dur: 3, key });
+      if (tone > .001) sine(m + 12, t, gain / 6 * POP_G * tone, 1.6, o.pan || 0);
     },
     p(step, o) {                                    // PEONY: the gamelan gender, high, one stroke per step
       const k = pick('gender', midi(step + 3), 53, 67), t = when(.004);
-      if (k) { sample(k.name, t, { rate: k.rate, gain: .3 * .8, pan: o.pan || 0, dur: 3 }); return; }
-      sine(midi(step + 3), t, .05, 1.2, o.pan || 0);
+      const [rec, tone] = mix(k);
+      if (rec > .001) sample(k.name, t, { rate: k.rate, gain: .3 * .8 * rec, pan: o.pan || 0, dur: 3 });
+      if (tone > .001) sine(midi(step + 3), t, .05 * POP * tone, 1.2, o.pan || 0);
     },
     d(step, o) {                                    // DAHLIA: the gamelan gender, low (an octave and more down), slow and warm
       const k = pick('gender', midi(step), 36, 50), t = when(.006);
-      if (k) { sample(k.name, t, { rate: k.rate, gain: .3 * .9, pan: o.pan || 0, dur: 3 }); return; }
-      sine(midi(step) - 12, t, .06, 1.6, o.pan || 0);
+      const [rec, tone] = mix(k);
+      if (rec > .001) sample(k.name, t, { rate: k.rate, gain: .3 * .9 * rec, pan: o.pan || 0, dur: 3 });
+      if (tone > .001) sine(midi(step) - 12, t, .06 * POP * tone, 1.6, o.pan || 0);
     },
     b(step, o) {                                    // WORD + LOGO: the gamelan gender in its own middle register, a stroke per bar
       const m = midi(step + 2, o.down) + 12, k = pick('gender', m), t = when(.004), vel = (o.amp || 1) * .7;
-      if (k) { sample(k.name, t, { rate: k.rate, gain: .3 * vel, pan: o.pan || 0, dur: 3 }); return; }
-      sine(m, t, .05 * vel, 1, o.pan || 0);
+      const [rec, tone] = mix(k);
+      if (rec > .001) sample(k.name, t, { rate: k.rate, gain: .3 * vel * REC_L * rec, pan: o.pan || 0, dur: 3 });
+      if (tone > .001) sine(m, t, .05 * vel * POP_L * tone, 1, o.pan || 0);
     },
     f(step, o) {                                    // FLOURISH: a quick Ghanaian-marimba (balafon) run up (opening) or down (folding)
       const run = [64, 65, 68, 69, 71];
       if (o.single != null) {                       // one note of the run, on the frame the logo passes that beat (hero-logo.js)
         const m = run[Math.max(0, Math.min(4, o.single))], k = pick('balafon', m), t = when(.002);
-        if (k) sample(k.name, t, { rate: k.rate, gain: .3 * .7, pan: o.pan || 0, dur: 3 }); else sine(m - 12, t, .04, .5);
+        flourish(k, m, t, o.pan || 0);
         return;
       }
       const up = (o.dir || 1) > 0;
       (up ? run : run.slice().reverse()).forEach((m, i) => setTimeout(() => {
         if (!live() || !atRest()) return;
         const k = pick('balafon', m), t = when(.002);
-        if (k) sample(k.name, t, { rate: k.rate, gain: .3 * .7, pan: (i - 2) * .18, dur: 3 }); else sine(m - 12, t, .04, .5);
+        flourish(k, m, t, (i - 2) * .18);
       }, i * 62));
     },
     t(step, o) {                                    // ACCENT: one low stroke of the gender, rarely, after a big full sweep
       const k = pick('gender', 40, 30, 46), t = ctx.currentTime + .02;
-      if (k) sample(k.name, t, { rate: k.rate, gain: .3, dur: 3 }); else sine(40, t, .07, 2);
+      const [rec, tone] = mix(k);
+      if (rec > .001) sample(k.name, t, { rate: k.rate, gain: .3 * rec, dur: 3 });
+      if (tone > .001) sine(40, t, .07 * tone, 2);
     },
     k(step, o) {                                    // SLIDER: one gamelan gender note (the lab's fold), quiet
       const k = pick('gender', o.midi, o.lo, o.hi), t = when(.003);
-      if (k) sample(k.name, t, { rate: k.rate, gain: .3 * (o.lvl || .8), pan: o.pan || 0, dur: 3, key: 'k' + Math.round(k.m) });
+      const [rec, tone] = mix(k);
+      if (rec > .001) sample(k.name, t, { rate: k.rate, gain: .3 * (o.lvl || .8) * rec, pan: o.pan || 0, dur: 3, key: 'k' + Math.round(k.m) });
+      if (tone > .001) pop((o.midi != null ? o.midi : 60) + 12, t, .055 * POP * tone, .42, o.pan || 0);
     },
     z(step, o) {                                    // BEE: a buzz, harmonized a fifth apart
       const t = ctx.currentTime + .02, out = panner(o.pan || .5), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; lp.connect(out);
@@ -325,12 +354,14 @@
     s(step, o) {                                    // SUN: a castanet click per tap and per step; the tongue face: palmas
       const t = when(.004), pan = o.pan || 0;
       if (o.tongue) {                               // the lab's palmas: two hands a breath apart
-        const k = pick('palmas', null); if (!k) return;
-        [[0, 1, .9], [.016, 1.06, .7]].forEach(([dt, r, g]) => sample(k.name, t + dt, { rate: r, gain: .3 * g * (o.lvl || 1), pan: dt ? .25 : -.2 }));
+        const k = pick('palmas', null), [rec, tone] = mix(k);
+        if (rec > .001) [[0, 1, .9], [.016, 1.06, .7]].forEach(([dt, r, g]) => sample(k.name, t + dt, { rate: r, gain: .3 * g * (o.lvl || 1) * rec, pan: dt ? .25 : -.2 }));
+        if (tone > .001) [76, 80, 83].forEach((m, i) => pop(m, t + i * .085, .05 * POP * tone * (o.lvl || 1), .24, -.15 + i * .15));
         return;
       }
-      const k = pick('click', null);
-      if (k) sample(k.name, t, { rate: .97 + Math.random() * .06, gain: .3 * (o.tap ? 1 : .75) * (o.lvl || 1), pan });
+      const k = pick('click', null), [rec, tone] = mix(k);
+      if (rec > .001) sample(k.name, t, { rate: .97 + Math.random() * .06, gain: .3 * (o.tap ? 1 : .75) * (o.lvl || 1) * rec, pan });
+      if (tone > .001) { const m = midi(step) + 12, a = .05 * POP * tone * (o.lvl || 1); pop(m, t, a, .26, pan); if (o.tap) pop(m + 7, t + .09, a * .8, .3, pan); }
     }
   };
 
@@ -426,7 +457,7 @@
   // ---------- sound credits (one place, easy to move to a credits page). CC BY sources need a credit; CC0 ones don't,
   // but are listed for the record ----------
   const CREDITS = [
-    { what: 'guitar harmonics (the strings)', who: 'quartertone', title: 'ClassicalGuitarHarmonics', url: 'https://freesound.org/people/quartertone/packs/11598/', lic: 'CC BY 4.0' },
+    { what: 'guitar harmonics (the strings at night), cleaned and retuned', who: 'quartertone', title: 'ClassicalGuitarHarmonics', url: 'https://freesound.org/people/quartertone/packs/11598/', lic: 'CC BY 4.0' },
     { what: 'castanet click (the sun)', who: 'NoahBangs', title: 'Castanets, 4 Fast Clicks', url: 'https://freesound.org/people/NoahBangs/sounds/666766/', lic: 'CC BY 4.0' },
     { what: 'gamelan gender (the word, the flowers, the accent)', who: 'thedialogueproject', title: 'Bali Xylophone 2', url: 'https://freesound.org/people/thedialogueproject/sounds/48265/', lic: 'CC0' },
     { what: 'Ghanaian marimba (the logo opening)', who: 'Sassaby', title: 'Ghanaian Marimba G1-mp', url: 'https://freesound.org/people/Sassaby/sounds/528065/', lic: 'CC0' },
