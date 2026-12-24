@@ -13,7 +13,8 @@
   const setY = (el, m) => { el.style.marginTop = m.toFixed(1) + 'px'; el.style.marginBottom = (-m).toFixed(1) + 'px'; };
   const setX = (el, m) => { el.style.marginLeft = m.toFixed(2) + 'px'; el.style.marginRight = (-m).toFixed(2) + 'px'; };
   let snapOpt = true, baseOp = .1;
-  function positions(opts = {}) {
+  const positions = (o) => window.HeroDock ? HeroDock.flat(() => positions0(o)) : positions0(o);
+  function positions0(opts = {}) {
     if (opts.snap != null) snapOpt = opts.snap;
     hero = document.querySelector('.hero');
     const hr = hero.getBoundingClientRect(), out = [];
@@ -219,9 +220,9 @@
       if (e.pointerId !== strumId) { strumId = e.pointerId; lastX = null; }
       const hr = hero.getBoundingClientRect();
       if ((window.HeroAtRest && !HeroAtRest()) || performance.now() - scrolledAt < 250 || (e.movementX === 0 && e.movementY === 0) || hr.bottom < innerHeight * .6 || hr.top > innerHeight * .4) { lastX = null; return; }
-      if (e.clientY < hr.top || e.clientY > hr.bottom) { lastX = null; return; }
+      if (e.clientY < hr.top || e.clientY > hr.bottom || (window.HeroDock && !HeroDock.inside(e))) { lastX = null; return; }
       if (e.target && e.target.closest && e.target.closest('.work, .closing, footer, .foot, a, button, .pbs')) { lastX = null; return; }
-      const x = e.clientX - hr.left;
+      const x = (e.clientX - hr.left) / (window.HeroDock ? HeroDock.k : 1);   // 12-23: docked in its card, the hero is smaller
       const touchy = e.pointerType === 'touch', edge = touchy ? 22 - hr.left : -1e9;   // phones: no string within 22 px of the left edge (iOS back swipe)
       // 11-16 (Ivy): the far-left string sits inside that edge, so on phones it plays a little to its right (where a thumb can reach); the line stays put
       const hx = sx => touchy && sx <= edge ? edge + 12 : sx;
@@ -235,9 +236,9 @@
     // the string moves its object
     addEventListener('pointerdown', e => {
       if (drag || e.button > 0 || (window.HeroAtRest && !HeroAtRest())) return;
-      const hr = hero.getBoundingClientRect(); if (e.clientY < hr.top || e.clientY > hr.bottom) return;
+      const hr = hero.getBoundingClientRect(); if (e.clientY < hr.top || e.clientY > hr.bottom || (window.HeroDock && !HeroDock.inside(e))) return;
       if (e.target.closest && e.target.closest('a,button,.pbs,.mark,.hs-ask,.hs-grab,.thesis,.dateline,.dl-sub')) return;
-      const x = e.clientX - hr.left, reach = e.pointerType === 'mouse' ? 9 : 16;
+      const x = (e.clientX - hr.left) / (window.HeroDock ? HeroDock.k : 1), reach = e.pointerType === 'mouse' ? 9 : 16;
       let k = -1, best = 1e9;
       // two strings close together (the phone's peony and dahlia): the one whose flower is nearer the press, up or down
       xs.forEach((s, i) => {
@@ -270,10 +271,10 @@
       });
       o.addEventListener('pointermove', e => {
         if (!drag || drag.o !== o) return;
-        const hr = hero.getBoundingClientRect(), orr = o.getBoundingClientRect(), m0 = parseFloat(o.style.marginTop) || 0, lim = hero.clientHeight * .22;
+        const hr = hero.getBoundingClientRect(), orr = o.getBoundingClientRect(), m0 = parseFloat(o.style.marginTop) || 0, lim = hero.clientHeight * .22, K = (window.HeroDock ? HeroDock.k : 1);
         // up only as far as clears the top line, down only as far as stays inside the hero
-        const top = Math.min(lim, Math.max(0, orr.top - m0 - hr.top - hero.clientHeight * .14)), bot = Math.min(lim, Math.max(0, hr.bottom - (orr.top - m0 + orr.height * .55)));   // down until about half of it has slipped under the hero's edge
-        const m = Math.max(-top, Math.min(bot, drag.m0 + e.clientY - drag.y0));   // up only as far as clears the top line
+        const top = Math.min(lim, Math.max(0, (orr.top - hr.top) / K - m0 - hero.clientHeight * .14)), bot = Math.min(lim, Math.max(0, (hr.bottom - orr.top) / K + m0 - orr.height / K * .55));   // down until about half of it has slipped under the hero's edge
+        const m = Math.max(-top, Math.min(bot, drag.m0 + (e.clientY - drag.y0) / K));   // up only as far as clears the top line
         setY(o, m);
         // the resting bee rides its flower: it moves with the dahlia, so it is never left on empty air
         if (s.sel === '.dahlia') { const r = document.querySelector('.objs .bee-rest'); if (r) setY(r, m); }

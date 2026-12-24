@@ -266,7 +266,7 @@ window.TM_LOCK = window.TM_LOCK || 'tap-note-arrow';
   }
   function show() {
     if (state !== 'idle' || tapped) return;
-    if (!build()) return;
+    if (!(window.HeroDock ? HeroDock.flat(build) : build())) return;
     state = 'shown'; shows++; document.documentElement.classList.add('tm-on');
     if (!reduce()) tongue(true);
     const end = reduce() ? 0 : (pen && pen.end) || 1.6;

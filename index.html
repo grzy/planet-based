@@ -348,6 +348,22 @@ html[data-font="cormorant"]{--serif:"Cormorant Garamond",Georgia,serif;--capw:54
 .bee-fly img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}
 .bee-fly img.on{opacity:1}
 
+/* ---------- the hero docks into the first card (12-23, Ivy; hero-dock.js) ---------- */
+.dock-run{position:relative;z-index:5;pointer-events:none}
+.dock{position:sticky;top:0;transform-origin:0 0}
+.dock > .hero{pointer-events:auto}
+html:not(.has-dock) .plate[data-k="song"]{display:none}
+.plate[data-k="song"] .media{background:none}
+.dock .mark{translate:var(--dl,0px) var(--dt,0px)}
+.dock .thesis,.dock .pbs,.dock .hs-hint{transform:translate(var(--dl,0px),calc(var(--db,0px) * -1))}
+.dock .dateline{transform:translate(calc(var(--dr,0px) * -1),var(--dt,0px))}
+.dock .hs-hint{filter:opacity(var(--dhint,1))}   /* the card's title says it, so the small line leaves as the hero lands */
+/* on the green the picture and its frame are the same paint: a fine line marks the picture (as on the POI card) */
+.dock::after{content:"";position:absolute;z-index:9;pointer-events:none;inset:var(--dt,0px) var(--dr,0px) var(--db,0px) var(--dl,0px);
+  border:calc(1px / var(--dk,1)) solid rgba(var(--oat-rgb),.34);opacity:calc(var(--dedge,0) * (1 - var(--h-o,0)))}
+.plate[data-k="song"] .band dl div:first-child{flex:1.2 1 0}.plate[data-k="song"] .band dl div.tools{flex:2.7 1 0}.plate[data-k="song"] .band dl div:nth-child(3){flex:1.1 1 0}
+.plate[data-k="song"] .band dl div:first-child dd{text-transform:none}   /* planetbased.io is always lowercase */
+
 /* ---------- work ---------- */
 .work{
   display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gut);row-gap:clamp(96px,14vh,180px);
@@ -361,9 +377,9 @@ html[data-font="cormorant"]{--serif:"Cormorant Garamond",Georgia,serif;--capw:54
   .plate,.plate[data-k="bee"],.plate[data-k="bio"]{grid-column:1 / -1;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gut);align-items:center}
   .plate .frame{grid-column:1 / span 8;grid-row:1}
   .plate .cap{grid-column:9 / span 4;grid-row:1;grid-template-columns:1fr;row-gap:clamp(14px,1.6vw,26px);padding-top:0;align-self:center}
-  .plate:nth-of-type(even) .frame{grid-column:5 / span 8}
-  .plate:nth-of-type(even) .cap{grid-column:1 / span 4}
-  .plate:nth-of-type(odd) .cap{justify-self:center}   /* 11-16 (Ivy): tight to the card was too close, flush to the page edge too far; centred in its space */
+  .plate:nth-of-type(odd) .frame{grid-column:5 / span 8}
+  .plate:nth-of-type(odd) .cap{grid-column:1 / span 4}
+  .plate:nth-of-type(even) .cap{justify-self:center}   /* 11-16 (Ivy): tight to the card was too close, flush to the page edge too far; centred in its space */
   .plate .cap p{max-width:34ch}
 }
 .frame{position:relative;overflow:hidden;z-index:1}
@@ -866,6 +882,7 @@ html.boot .pbs{visibility:hidden}
       <script src="breeze/paths.js?v=10"></script>
       <script src="breeze/scribble.js?v=11"></script>
 
+      <div class="dock-run" id="dockRun"><div class="dock" id="dock">
       <div class="hero tex" id="hero">
         <div class="art" id="art">
           <div class="guides" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -888,7 +905,26 @@ html.boot .pbs{visibility:hidden}
         <div class="bee-fly shadow" id="beeFly"><img src="img/bee-1.webp" alt="" class="on"><img src="img/bee-3.webp" alt=""></div>
       </div>
 
+      </div></div>
+
       <div class="work" id="work" aria-label="Work">
+        <article class="plate" data-k="song">
+          <div class="frame ptex">
+            <div class="pc">
+              <div class="media"></div>
+              <div class="band"><span class="hole" aria-hidden="true"></span>
+                <dl>
+                  <div><dt>Project</dt><dd>planetbased.io</dd></div>
+                  <div class="tools"><dt>Tools</dt><dd>Claude Code, Web Audio, Midjourney</dd></div>
+                  <div><dt>When</dt><dd>Fall 2026</dd></div>
+                  <div><dt>Status</dt><dd>Live</dd></div>
+                </dl>
+              </div>
+            </div>
+          </div>
+          <div class="cap"><h2><span class="tt">It’s all an instrument<img class="t-under" src="img/pencil-under-1.webp" alt="" aria-hidden="true" width="102" height="24"></span></h2><p>Strum the lines, slide a flower along its string, or tap the sun. Each one has its own voice: guitar harmonics, gamelan, castanets, and a Ghanaian marimba in the&nbsp;logo.</p></div>
+        </article>
+
         <article class="plate" data-k="uni">
           <div class="frame ptex">
             <div class="slice tex" aria-hidden="true" inert></div>
@@ -995,13 +1031,13 @@ html.boot .pbs{visibility:hidden}
 
 <script src="logo/hero-logo-data.js?v=83"></script>
 <script src="logo/pose.js?v=83"></script>
-<script src="logo/sound.js?v=84"></script>
+<script src="logo/sound.js?v=85"></script>
 <script src="logo/bees.js?v=83"></script>
 <script src="logo/hero-logo.js?v=83"></script>
 <script src="logo/story.js?v=83"></script>
 <script src="logo/common.js?v=83"></script>
-<script src="logo/song.js?v=83"></script>
-<script src="logo/strings.js?v=83"></script>
+<script src="logo/song.js?v=85"></script>
+<script src="logo/strings.js?v=85"></script>
 <script src="logo/preload.js?v=83"></script>
 <script src="logo/b-variant.js?v=83"></script>
 <script>
@@ -1050,7 +1086,7 @@ html.boot .pbs{visibility:hidden}
     low:  { c: [5, 4, 7, 6],  from: 'bottom', exit: 1 }
   };
   const RAIL = ['uni', 'bee', 'wall', 'bio'];
-  const blocks = [...pin.querySelectorAll('.plate, .blk.exit')].map(el => ({
+  const blocks = [...pin.querySelectorAll('.plate:not([data-k="song"]), .blk.exit')].map(el => ({
     el, k: el.dataset.k, spec: SPEC[el.dataset.k],
     slice: el.querySelector('.slice'), pc: el.querySelector('.pc'), cap: el.querySelector('.cap'), prevT: 0
   }));
@@ -1298,8 +1334,8 @@ html.boot .pbs{visibility:hidden}
       const opt = { duration: 1300 + frand() * 500, easing: 'ease-in-out' };
       f.anim = f.el.animate(kf, opt);
       if (f.rider) {                                   // the resting bee turns with its flower, about the flower's centre
-        const fr = f.el.getBoundingClientRect(), br = f.rider.getBoundingClientRect();
-        f.rider.style.transformOrigin = `${(fr.left + fr.width / 2 - br.left).toFixed(1)}px ${(fr.top + fr.height / 2 - br.top).toFixed(1)}px`;
+        const fr = f.el.getBoundingClientRect(), br = f.rider.getBoundingClientRect(), K = window.HeroDock ? HeroDock.k : 1;
+        f.rider.style.transformOrigin = `${((fr.left + fr.width / 2 - br.left) / K).toFixed(1)}px ${((fr.top + fr.height / 2 - br.top) / K).toFixed(1)}px`;
         f.rider.animate(kf, opt);
       }
     }
@@ -1401,11 +1437,11 @@ html.boot .pbs{visibility:hidden}
   function flyBee() {
     beeTimer = null;
     if (reduceQ.matches || document.hidden || introRunning || (motion && parseFloat(objs.style.opacity || '1') < .9)) { scheduleBee(6000); return; }
-    const P = beePath();
+    const P = window.HeroDock ? HeroDock.flat(beePath) : beePath();
     let d = 0, frame = 0, visited = false, bob = 0;
     beeFlying = true; beeFly.classList.add('flying');
     // where the peony is now, against where it was when the flight was planned
-    const off = w => { const o = objs.getBoundingClientRect(), pr = objs.querySelector('.peony').getBoundingClientRect(); return [((pr.left + pr.right) / 2 - o.left - P.pc0[0]) * w, ((pr.top + pr.bottom) / 2 - o.top - P.pc0[1]) * w]; };
+    const off = w => { const o = objs.getBoundingClientRect(), pr = objs.querySelector('.peony').getBoundingClientRect(); const K = window.HeroDock ? HeroDock.k : 1; return [(((pr.left + pr.right) / 2 - o.left) / K - P.pc0[0]) * w, (((pr.top + pr.bottom) / 2 - o.top) / K - P.pc0[1]) * w]; };
     const near = () => clamp(1 - Math.abs(d - P.visitAt) / (P.total * .35));
     const step = () => {
       // brisk on the way to the flower, lazier after the nectar
@@ -2366,7 +2402,7 @@ html.boot .pbs{visibility:hidden}
       lastA = a; return a / ARC * 2;
     }
     if (vert) { const y0 = r.height - 4, y1 = 4; return clamp((y0 - (e.clientY - r.top)) / (y0 - y1)) * 2; }
-    const g = geom(); return clamp((e.clientX - r.left - g.x0) / (g.x1 - g.x0)) * 2;
+    const g = geom(), K = window.HeroDock ? HeroDock.k : 1; return clamp(((e.clientX - r.left) / K - g.x0) / (g.x1 - g.x0)) * 2;
   };
   let dragging = false;
   s.addEventListener('pointerdown', e => { e.preventDefault(); dragging = true; lastA = M.t / 2 * ARC; s.setPointerCapture(e.pointerId); s.classList.add('drag'); M.set(at(e), { tau: 90 }); });
@@ -2401,11 +2437,12 @@ html.boot .pbs{visibility:hidden}
   };
 })();
 </script>
+<script src="logo/hero-dock.js?v=1"></script>
 <script src="breeze/hand.js?v=21"></script>
 <script src="breeze/copied.js?v=13"></script>
-<script src="breeze/tapme.js?v=12"></script>   <!-- 11-18 (Ivy): the hero's "⟵ tap!" -->
+<script src="breeze/tapme.js?v=13"></script>   <!-- 11-18 (Ivy): the hero's "⟵ tap!" -->
 <script src="breeze/cardsound.js?v=19"></script>
-<script src="breeze/gold.js?v=9"></script>
+<script src="breeze/gold.js?v=10"></script>
 <script src="breeze/breeze.js?v=12"></script>
 <script data-goatcounter="https://planetbased.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>

@@ -63,7 +63,7 @@
       if (e.clientY < hr.top || e.clientY > hr.bottom || e.clientX < hr.left || e.clientX > hr.right) return;
       if (e.target.closest && e.target.closest('a,button,input,.hs-chips')) return;   // the colour slider counts (11-14, Ivy)
       HeroSound.set('yes');
-      penNote(hero, e.clientX - hr.left, e.clientY - hr.top);
+      penNote(hero, (e.clientX - hr.left) / (window.HeroDock ? HeroDock.k : 1), (e.clientY - hr.top) / (window.HeroDock ? HeroDock.k : 1));
       if (window.HeroLogo && HeroLogo.replayOnce) HeroLogo.replayOnce();
     }, { capture: true });
     // the slider from the keyboard turns it on too (the note by the slider's sun)
@@ -72,7 +72,7 @@
       if (!(e.target.closest && e.target.closest('.pbs')) || !/^(Arrow|Page|Home|End)/.test(e.key)) return;
       const hero = document.querySelector('.hero'), hr = hero.getBoundingClientRect(), th = e.target.closest('.pbs').querySelector('.psun'), r = (th || e.target).getBoundingClientRect();
       HeroSound.set('yes');
-      penNote(hero, r.left + r.width / 2 - hr.left, r.top - hr.top);
+      penNote(hero, (r.left + r.width / 2 - hr.left) / (window.HeroDock ? HeroDock.k : 1), (r.top - hr.top) / (window.HeroDock ? HeroDock.k : 1));
       if (window.HeroLogo && HeroLogo.replayOnce) HeroLogo.replayOnce();
     }, { capture: true });
   }
@@ -111,7 +111,8 @@
   const groupGap = el => Math.round(capH(el) * .4);
   // how far below the slider's top its first ink sits (the sun or the bar, whichever is higher)
   const inkTopOffset = s => { const sr = s.getBoundingClientRect(); const tops = [s.querySelector('.psun'), s.querySelector('.strip')].filter(Boolean).map(e => e.getBoundingClientRect().top - sr.top); return tops.length ? Math.min(...tops) : 0; };
-  function layout() {
+  function layout() { return window.HeroDock ? HeroDock.flat(layout0) : layout0(); }
+  function layout0() {
     if (!scoped()) return false;
     const hero = document.querySelector('.hero'), t2 = hero && hero.querySelector('.thesis .t2'); if (!t2) return false;
     let k = ink(t2); if (!k) return false;

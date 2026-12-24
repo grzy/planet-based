@@ -38,7 +38,7 @@
     if (e.pointerId !== sweepId) { sweepId = e.pointerId; lastX = null; hits = []; }
     const hr = layer.getBoundingClientRect();
     if (e.clientY < hr.top || e.clientY > hr.bottom) { lastX = null; return; }
-    const x = e.clientX - hr.left, now = performance.now();
+    const x = (e.clientX - hr.left) / (window.HeroDock ? HeroDock.k : 1), now = performance.now();
     if (lastX != null && x !== lastX) {
       const d = Math.sign(x - lastX), xs = strings();
       if (d !== dirSign) { hits = []; dirSign = d; }
@@ -55,9 +55,9 @@
     lastMoment = now; hits = [];
     // the bloom: each string's turn grows with its distance from the string under the sun
     const sun = document.querySelector('.objs .sun'), sr = sun && sun.getBoundingClientRect(), lr = layer.getBoundingClientRect();
-    const cx = sr && sr.width ? sr.left + sr.width / 2 - lr.left : W / 2, far = Math.max(cx, W - cx, 1);
+    const cx = sr && sr.width ? (sr.left + sr.width / 2 - lr.left) / (window.HeroDock ? HeroDock.k : 1) : W / 2, far = Math.max(cx, W - cx, 1);
     // 11-18 (Ivy): the type turns gold with the strings, on the same curve, each piece when the bloom reaches it
-    const type = [...document.querySelectorAll(TYPE)].map(el => { const r = el.getBoundingClientRect(); const ex = r.left + r.width / 2 - lr.left; return r.width ? { el, d: Math.abs(ex - cx), at: rm ? 0 : BLOOM * Math.abs(ex - cx) / far } : null; }).filter(Boolean);
+    const type = [...document.querySelectorAll(TYPE)].map(el => { const r = el.getBoundingClientRect(); const ex = (r.left + r.width / 2 - lr.left) / (window.HeroDock ? HeroDock.k : 1); return r.width ? { el, d: Math.abs(ex - cx), at: rm ? 0 : BLOOM * Math.abs(ex - cx) / far } : null; }).filter(Boolean);
     [GOLD, MID, PALE] = oat() ? TONES.oat : TONES.base;
     moment = { t0: now, xs, rm, far, type, at: xs.map(x => rm ? 0 : BLOOM * Math.abs(x - cx) / far) };
     doc.classList.add('hs-goldm');

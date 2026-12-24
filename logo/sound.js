@@ -379,7 +379,7 @@
   // of it has scrolled away; desktop keeps the strict top-of-page gate (its hero is pinned)
   const atRest = () => {
     const y = window.scrollY || document.documentElement.scrollTop || 0;
-    if (innerWidth >= 760) return y < 8;
+    if (innerWidth >= 760) return y < 8 || !!(window.HeroDock && HeroDock.awake());   // 12-23: and once it sits in its card
     const h = document.querySelector('.hero'); return y < (h ? h.offsetHeight : innerHeight) * .45;
   };
   let wasRest = true;
