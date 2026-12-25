@@ -126,7 +126,9 @@
       s.style.setProperty('left', (k.l - hr.left).toFixed(1) + 'px', 'important');
       s.style.setProperty('top', top.toFixed(1) + 'px', 'important');
       s.style.setProperty('bottom', 'auto', 'important');
-      s.style.setProperty('width', (k.r - k.l).toFixed(1) + 'px', 'important');
+      // 12-24 (Ivy): desktop: the bar ends on the third column's string, touching it, with the lines' last ink; phones: the line's ink
+      const g = innerWidth >= 760 && hero.querySelectorAll('.guides span')[2], end = g ? g.getBoundingClientRect().left + 1 : k.r;
+      s.style.setProperty('width', (end - k.l).toFixed(2) + 'px', 'important');
     };
     if (s) {
       place();

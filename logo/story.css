@@ -268,7 +268,8 @@ img{-webkit-user-drag:none;user-drag:none}
 /* 11-14 (Ivy): on desktop the thesis was shouting: 20% smaller; the slider under it follows (its length is measured from the
    line's ink), with a smaller sun to suit. Phones unchanged */
 @media (min-width:760px){
-  .hs-b .thesis,.hs-c .thesis{font-size:calc(min(6.4cqh,3.8cqw) * .57);bottom:calc(7cqh + min(6.4cqh,3.8cqw) * .8 * .62 + 52px)}
+  /* 12-24 (Ivy): the lines and the slider all end on the third column's string, in any window: --fit is that distance */
+  .hs-b .thesis,.hs-c .thesis{--fit:calc(((100cqw - 2 * var(--m) - 11 * var(--gut)) / 12 + var(--gut)) * 2 + 1px);font-size:calc(var(--fit) * .1408);bottom:calc(7cqh + min(6.4cqh,3.8cqw) * .8 * .62 + 52px)}
   .hs-b .pbs:not(.dial) .psun,.hs-c .pbs:not(.dial) .psun{width:34px;height:34px;margin:-17px 0 0 -17px}
   .hs-b .pbs:not(.dial),.hs-c .pbs:not(.dial){height:34px}
 }
