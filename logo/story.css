@@ -210,7 +210,7 @@ html[data-page="dark"] .loader .hs-ing-2{color:var(--hs-ink)}
 .loader.hs-gone{display:none!important}
 
 /* B's default (?snd=t): the pencil note "sound on" that writes itself by the first touch, then fades */
-.hs-note{position:absolute;z-index:9;pointer-events:none;color:var(--oat);font-family:var(--serif);font-size:17px;font-weight:400;display:inline-flex;flex-direction:column;
+.hs-note{position:absolute;z-index:9;pointer-events:none;color:var(--oat);font-family:var(--serif);font-size:17px;font-weight:var(--wt);display:inline-flex;flex-direction:column;
   clip-path:inset(-30% 100% -30% 0);transition:clip-path .55s cubic-bezier(.35,.05,.45,.95)}
 .hs-note.in{clip-path:inset(-30% -4% -30% 0)}
 .hs-note.out{opacity:0;transition:opacity .7s ease}
@@ -256,20 +256,20 @@ img{-webkit-user-drag:none;user-drag:none}
 .hs-cv .objs .sun .jit img{visibility:hidden!important}
 .hs-suncv{position:absolute;left:-22%;top:-22%;width:144%;height:144%;pointer-events:none;display:block}
 /* the hint under the slider: small, in the hero's type colour, arriving with the slider */
-.hs-hint{position:absolute;z-index:6;margin:0;font-family:var(--serif);font-size:calc(min(2.6cqh,1.55cqw) * .76);font-weight:400;line-height:1.2;color:var(--oat);opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .8s ease}
+.hs-hint{position:absolute;z-index:6;margin:0;font-family:var(--serif);font-size:var(--text);font-weight:var(--wt);line-height:1.2;color:var(--oat);opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .8s ease}
 .hs-hint.gone{opacity:0}
 .hs .reveal .hero .hs-hint.go{animation:hsHintIn 11.6s .25s ease-in-out both}   /* 11-14 (Ivy): right after the logo's first own roll-out (shared/song.js) */   /* in .8 s, ~10 s to read, out .8 s */
 /* transient: in over ~0.8 s about a second after the slider, ~6 s on, out over ~0.8 s */
-@keyframes hsHintIn{0%{opacity:0}7%{opacity:.6}93%{opacity:.6}100%{opacity:0}}
+@keyframes hsHintIn{0%{opacity:0}7%{opacity:.9}93%{opacity:.9}100%{opacity:0}}
 .hs-run .pin:not(.reveal) .hero .hs-hint{visibility:hidden}
-@media (max-width:759px){.hs-hint{font-size:11.5px;font-weight:500;letter-spacing:.005em}.hs .reveal .hero .hs-hint.go{animation-name:hsHintInPh}}   /* 11-14 (Ivy): easier to read on phones */
-@keyframes hsHintInPh{0%{opacity:0}7%{opacity:.85}93%{opacity:.85}100%{opacity:0}}
+@media (max-width:759px){.hs-hint{font-size:13px;letter-spacing:.005em}.hs .reveal .hero .hs-hint.go{animation-name:hsHintInPh}}   /* 11-14 (Ivy): easier to read on phones */
+@keyframes hsHintInPh{0%{opacity:0}7%{opacity:.9}93%{opacity:.9}100%{opacity:0}}
 .hs .reveal .hero .hs-hint.gone,.hs-hint.gone{animation:none}
 /* 11-14 (Ivy): on desktop the thesis was shouting: 20% smaller; the slider under it follows (its length is measured from the
    line's ink), with a smaller sun to suit. Phones unchanged */
 @media (min-width:760px){
   /* 12-24 (Ivy): the lines and the slider all end on the third column's string, in any window: --fit is that distance */
-  .hs-b .thesis,.hs-c .thesis{--fit:calc(((100cqw - 2 * var(--m) - 11 * var(--gut)) / 12 + var(--gut)) * 2 + 1px);font-size:calc(var(--fit) * .1408);bottom:calc(7cqh + min(6.4cqh,3.8cqw) * .8 * .62 + 52px)}
+  .hs-b .thesis,.hs-c .thesis{--fit:calc(((100cqw - 2 * var(--m) - 11 * var(--gut)) / 12 + var(--gut)) * 2 + 1px);font-size:calc(var(--fit) * .13065);bottom:calc(7cqh + min(6.4cqh,3.8cqw) * .8 * .62 + 52px)}
   .hs-b .pbs:not(.dial) .psun,.hs-c .pbs:not(.dial) .psun{width:34px;height:34px;margin:-17px 0 0 -17px}
   .hs-b .pbs:not(.dial),.hs-c .pbs:not(.dial){height:34px}
 }

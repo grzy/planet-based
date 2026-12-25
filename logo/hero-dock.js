@@ -24,7 +24,11 @@
     { sel: '.sun',    from: .17, spin: -26, own: '',               high: .29, drop: .76 }
   ].map(p => ({ ...p, el: objs.querySelector(p.sel) })).filter(p => p.el);
   const bee = objs.querySelector('.bee-rest');
-  const shade = document.createElement('div'); shade.className = 'dock-shade'; shade.setAttribute('aria-hidden', 'true'); shade.innerHTML = PARTS.map(() => '<i></i>').join(''); rig.insertBefore(shade, objs);
+  // the roaming bee (12-25, Ivy): in the air when you scroll, it lifts off the card too, highest and lightest of all; close to
+  // the peony it rides the peony's own lift. Its flight keeps writing its own transform, so the lift is on a wrapper round it
+  const fly = objs.querySelector('.bee-fly'), BEE = { from: .02, spin: 16, high: .36, drop: .72 }, peony = PARTS.find(p => p.sel === '.peony'), wrap = document.createElement('div');
+  if (fly) { wrap.className = 'bee-lift'; wrap.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0'; fly.before(wrap); wrap.append(fly); }
+  const shade = document.createElement('div'); shade.className = 'dock-shade'; shade.setAttribute('aria-hidden', 'true'); shade.innerHTML = PARTS.map(() => '<i></i>').join('') + '<i></i>'; rig.insertBefore(shade, objs);
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
   const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -37,6 +41,7 @@
     rig.style.transformStyle = objs.style.transformStyle = objs.style.overflow = shade.style.display = '';
     [...PARTS.map(p => p.el), bee].forEach(e => { if (e) e.style.transform = e.style.willChange = e.style.transformOrigin = ''; });
     PARTS.forEach(p => { p.o = ''; p.el.style.removeProperty('--own'); });
+    wrap.style.transform = wrap.style.willChange = wrap.style.transformOrigin = wrap.style.opacity = ''; wrap.style.removeProperty('--own');
   }
   function strip() { rig.style.transform = ''; k = 1; settle(); }
   function flat(fn) { if (bare || !on || s <= 0) return fn(); bare = true; strip(); try { return fn(); } finally { bare = false; paint(); } }
@@ -74,23 +79,44 @@
     if (!loose) { loose = true; rig.style.transformStyle = objs.style.transformStyle = 'preserve-3d'; objs.style.overflow = 'visible'; shade.style.display = 'block'; }
     const cx = g.x + W * g.k / 2, cy = g.y - lift + H * g.k / 2 + H * .05 * a, kk = g.k.toFixed(6);
     rig.style.transform = `translate3d(${cx.toFixed(2)}px,${cy.toFixed(2)}px,0) perspective(1500px) rotateX(${rx.toFixed(3)}deg) rotate(${(-rz).toFixed(3)}deg) scale3d(${kk},${kk},${kk}) translate(${-W / 2}px,${-H / 2}px)`;
-    PARTS.forEach((p, i) => {
-      const el = p.el, v = clamp((u - p.from) / (1 - p.from)), b = base(v), w = el.offsetWidth, h = el.offsetHeight, c = { x: el.offsetLeft + w / 2, y: el.offsetTop + h / 2 };
+    // where a cutout is in the air: c its centre on the card, h its height
+    const pose = (p, c, h) => {
+      const v = clamp((u - p.from) / (1 - p.from)), b = base(v);
       const up = smooth(0, .34, v) * (1 - smooth(p.drop, 1, v)), Z = up * H * p.high, z = 1 + (b.k / g.k - 1) * .7, r = arc(v, 1.1) * p.spin;
       const dx = ((b.x + c.x * b.k - g.x) / g.k - c.x) * .55, dy = ((b.y + c.y * b.k - g.y) / g.k - c.y) * .55;
       // it leans up toward you, but never so far that its foot (or its soft edge) would cut through the card
       const lean = Math.min(rx * .62, Math.asin(clamp(Z * .9 / (h * z / 2 + H * .1))) * 180 / Math.PI);
       // lean about the card's own tilt line, then spin flat: a cutout never stretches
-      const T = `translate3d(${dx.toFixed(2)}px,${dy.toFixed(2)}px,${Z.toFixed(2)}px) rotate(${rz.toFixed(2)}deg) rotateX(${(-lean).toFixed(2)}deg) rotate(${(r - rz).toFixed(2)}deg) scale(${z.toFixed(4)})`;
+      return { up, Z, z, dx, dy, T: `translate3d(${dx.toFixed(2)}px,${dy.toFixed(2)}px,${Z.toFixed(2)}px) rotate(${rz.toFixed(2)}deg) rotateX(${(-lean).toFixed(2)}deg) rotate(${(r - rz).toFixed(2)}deg) scale(${z.toFixed(4)})` };
+    };
+    const shadow = (i, c, w, h, q, o) => { shade.children[i].style.cssText = `left:${c.x - w / 2}px;top:${c.y - h / 2}px;width:${w}px;height:${h}px;opacity:${(q.up * o).toFixed(3)};transform:translate(${(q.dx + q.Z * .16).toFixed(2)}px,${(q.dy + q.Z * .34).toFixed(2)}px) scale(${(q.z * (1.1 + q.Z / H * .9)).toFixed(4)})`; };
+    PARTS.forEach((p, i) => {
+      const el = p.el, w = el.offsetWidth, h = el.offsetHeight, c = { x: el.offsetLeft + w / 2, y: el.offsetTop + h / 2 }, q = pose(p, c, h), { up, T } = q;
       el.style.willChange = 'transform'; el.style.transform = T + ' ' + p.own;
       const own = (1 - Math.round(up * 14) * .05).toFixed(2); if (p.o !== own) { p.o = own; el.style.setProperty('--own', own); }   // its edge shadow stays behind on the card
-      shade.children[i].style.cssText = `left:${c.x - w / 2}px;top:${c.y - h / 2}px;width:${w}px;height:${h}px;opacity:${(up * .85).toFixed(3)};transform:translate(${(dx + Z * .16).toFixed(2)}px,${(dy + Z * .34).toFixed(2)}px) scale(${(z * (1.1 + Z / H * .9)).toFixed(4)})`;
+      shadow(i, c, w, h, q, .85);
       if (bee && p.sel === '.dahlia') {                                           // the bee rides its flower
         const bw = bee.offsetWidth / 2, bh = bee.offsetHeight / 2, qx = bee.offsetLeft + bw - c.x, qy = bee.offsetTop + bh - c.y;
         bee.style.willChange = 'transform'; bee.style.transformOrigin = `${(bw - qx).toFixed(1)}px ${(bh - qy).toFixed(1)}px`;
         bee.style.transform = `${T} translate3d(${qx.toFixed(1)}px,${qy.toFixed(1)}px,${(up * 4).toFixed(2)}px) rotate(-12deg) translate(${(-qx).toFixed(1)}px,${(-qy).toFixed(1)}px)`;
       }
     });
+    if (fly && fly.classList.contains('flying')) roam(u, pose, shadow); else shade.lastChild.style.cssText = 'opacity:0';
+  }
+  function roam(u, pose, shadow) {
+    const m = new DOMMatrixReadOnly(fly.style.transform), w = fly.offsetWidth, h = fly.offsetHeight, at = { x: m.e + w / 2, y: m.f + h / 2 };   // where its flight has it, on the card
+    let p = BEE, c = at, hh = h, near = 0;
+    if (peony) {
+      const e = peony.el, pw = e.offsetWidth, ph = e.offsetHeight, pc = { x: e.offsetLeft + pw / 2, y: e.offsetTop + ph / 2 };
+      near = 1 - smooth(.5, 1.9, Math.hypot(at.x - pc.x, at.y - pc.y) / (pw / 2));   // 1 sitting on the flower, 0 in open air
+      if (near) { c = { x: lerp(at.x, pc.x, near), y: lerp(at.y, pc.y, near) }; hh = lerp(h, ph, near); p = {}; ['from', 'spin', 'high', 'drop'].forEach(n => { p[n] = lerp(BEE[n], peony[n], near); }); }
+    }
+    const q = pose(p, c, hh), { W, H } = G, out = at.x < 0 || at.x > W || at.y < 0 || at.y > H;
+    wrap.style.willChange = 'transform'; wrap.style.transformOrigin = `${c.x.toFixed(1)}px ${c.y.toFixed(1)}px`;
+    wrap.style.transform = `${q.T} translateZ(${(q.up * 6).toFixed(2)}px) scale(${(1 + q.up * .45 * (1 - near)).toFixed(4)})`;   // small and far up the card: it comes a little nearer than the table's tilt would show
+    wrap.style.opacity = out ? (1 - smooth(.55, .9, u)).toFixed(3) : '';          // still off the card's edge as it lands: gone before the card clips it
+    wrap.style.setProperty('--own', (1 - q.up * .7).toFixed(2));
+    shadow(PARTS.length, at, w, h, q, .8 * (1 - near) * (out ? 0 : 1));
   }
   const kick = () => {
     if (!on) return; clearTimeout(idle); idle = setTimeout(() => { rig.style.willChange = ''; }, 260);   // at rest the layer hint goes, so the card is drawn sharp at its size
@@ -100,7 +126,8 @@
   const box = () => $('#hero').getBoundingClientRect();
   function inside(e) { if (!on || s <= 0) return true; const r = box(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }
   function awake() { if (!on || !G || s < G.S - 1) return false; const r = box(); return Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) > r.height * .6; }
-  window.HeroDock = { flat, inside, awake, measure, get k() { return bare ? 1 : k; }, get p() { return G ? s / G.S2 : 0; }, get on() { return on; }, get span() { return G ? G.S2 : 0; } };
+  const bees = () => { if (loose && !bare && !raf) paint(); };                    // its flight took a step: keep the lift under it
+  window.HeroDock = { flat, inside, awake, measure, bees, get loose() { return loose; }, get k() { return bare ? 1 : k; }, get p() { return G ? s / G.S2 : 0; }, get on() { return on; }, get span() { return G ? G.S2 : 0; } };
 
   // whatever lays the hero out in px does it at full size
   const U = window.HeroUnder; if (U) ['layout', 'place'].forEach(n => { const f = U[n]; U[n] = (...a) => flat(() => f(...a)); });

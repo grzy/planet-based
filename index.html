@@ -9,11 +9,11 @@
 <meta property="og:url" content="https://planetbased.io/">
 <meta property="og:title" content="planetbased.io">
 <meta property="og:description" content="A design &amp; creative technology studio in Mill Valley, California. Technology that gives energy back.">
-<meta property="og:image" content="https://planetbased.io/img/share.jpg?v=6">
+<meta property="og:image" content="https://planetbased.io/img/share.jpg?v=7">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="628">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://planetbased.io/img/share.jpg?v=6">
+<meta name="twitter:image" content="https://planetbased.io/img/share.jpg?v=7">
 <script>(function(){var d=document.documentElement,m=location.search.match(/[?&]size=([12])/),g=location.search.match(/[?&]logo=([123])/);d.classList.add('hs','hs-b','hl-size'+(m?m[1]:'2'),'hs-logo'+(g?g[1]:'1'));})();</script>
 <script>
 // ?mark=word swaps the pb monogram for the wordmark; ?mark=pb2 / pb3 try other faces. Set before anything is drawn or cloned
@@ -179,11 +179,8 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://api.fontshare.com">
-<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
-<!-- 12-24 (Ivy): Newsreader everywhere, Bespoke Sans for "Technology that" only -->
+<!-- 12-25 (Ivy): Newsreader at one weight for everything set in the serif; the mono for labels -->
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..700&display=swap" rel="stylesheet">
-<link href="https://api.fontshare.com/v2/css?f%5B%5D=bespoke-sans@500&display=swap" rel="stylesheet">
 <link rel="preload" href="fonts/ubuntu-sans-mono-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/sun-1.webp" as="image">
 <style>
@@ -203,7 +200,12 @@
   --ink-2:#5f5e58;
   --hair:rgba(150,149,141,.55);
   --serif:"Newsreader", Georgia, serif;
-  --sans:"Bespoke Sans", "Newsreader", Georgia, serif;
+  /* 12-25 (Ivy: "a bit all over the place"): ONE weight, the logo's, and three sizes. title: the headline and the card
+     titles, drawn like the logo (so is the email, larger); lead: the paragraph about the studio, level with the studio line;
+     text: card descriptions, the hero's small line, "Don't be a stranger", the promise. The studio line alone is a touch
+     bolder: it sits on the brightest paint */
+  --wt:380;--big:"opsz" 72;--big-ls:-.018em;
+  --title:clamp(24px, 2.027vw, 46px);--lead:clamp(18px, 1.39vw, 30px);--text:clamp(14.5px, 1.1vw, 20px);
   --mono:"Ubuntu Sans Mono", ui-monospace, monospace;
   --m:clamp(20px, 4.5vw, 128px);
   --gut:clamp(14px, 1.67vw, 44px);
@@ -214,7 +216,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--paper);color:var(--ink);font-synthesis:none;-webkit-font-smoothing:antialiased;overflow-x:clip}
-body{background:var(--paper);font-family:var(--serif);font-optical-sizing:auto;overflow-x:clip}
+body{background:var(--paper);font-family:var(--serif);font-weight:var(--wt);font-optical-sizing:auto;overflow-x:clip}
 img{display:block;max-width:100%}
 a{color:inherit}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -300,24 +302,24 @@ html[data-font="cormorant"]{--serif:"Cormorant Garamond",Georgia,serif;--capw:54
 .dateline{
   position:absolute;top:7cqh;left:var(--m);right:var(--m);
   display:flex;align-items:center;
-  font-size:calc(min(2.6cqh,1.55cqw) * .899);font-weight:400;letter-spacing:-.005em;line-height:1;
+  font-size:calc(min(2.6cqh,1.55cqw) * .899);font-weight:var(--wt);letter-spacing:-.005em;line-height:1;
 }
 .dateline .rule{flex:1;height:1px;margin:0 1.1em;visibility:hidden}   /* 11-13 (Ivy): the slider carries the line now; the rule only keeps the spacing */
-.dateline b{font-weight:650;color:var(--oat-hi,#F1F2E3)}   /* 12-24 (Ivy): hard to read on the bright green: paper white */
+.dateline b{font-weight:550;color:var(--oat-hi,#F1F2E3)}   /* 12-24 (Ivy): hard to read on the bright green: paper white */
 .dateline > span:first-child,.dateline b{text-box:trim-both cap alphabetic}
 .dl-sub{
   position:absolute;right:var(--m);top:calc(7cqh + min(2.6cqh,1.55cqw)*1.6);
-  font-size:calc(min(2.6cqh,1.55cqw) * .899);font-weight:400;line-height:1;
+  font-size:calc(min(2.6cqh,1.55cqw) * .899);font-weight:var(--wt);line-height:1;
 }
 .thesis{
   position:absolute;left:var(--m);bottom:calc(7cqh + min(6.4cqh,3.8cqw) * .62);
   font-size:min(6.4cqh,3.8cqw);line-height:1.04;letter-spacing:-.008em;
 }
 .thesis > span{display:block}
-/* 12-24 (Ivy): the first line in Bespoke Sans, not too thick; the promise in light Newsreader. .981 evens out their heights */
-/* and (Ivy) both lines the same length to the eye: their first and last ink sit on the same two edges */
-.thesis .t1{font-family:var(--sans);font-size:.9484em;font-weight:500;margin-left:-.025em}
-.thesis .t2{font-weight:300;margin-top:.173em;font-variation-settings:"opsz" 32}
+/* 12-25 (Ivy): both lines the same: one size, one weight, the logo's own drawing. The longer one ends on the string */
+.thesis > span{font-weight:var(--wt);font-variation-settings:var(--big);letter-spacing:var(--big-ls)}
+.thesis .t1{margin-left:-.017em}
+.thesis .t2{margin-top:.06em}
 .thesis .pen-u{position:relative;display:inline-block}
 .thesis .pen-u::after{content:"";position:absolute;left:-.12em;right:-.24em;top:88%;height:.4em;background:var(--oat);transform:scaleX(-1);
   -webkit-mask:url(img/pencil-underline.webp) center/100% 100% no-repeat;mask:url(img/pencil-underline.webp) center/100% 100% no-repeat}
@@ -409,7 +411,7 @@ html:not(.has-dock) :is(.plate[data-k="song"],.dock-card){display:none}
 .media video.hover-vid{position:absolute;inset:0;z-index:1;opacity:0;transition:opacity .35s ease}
 .media video.hover-vid.on{opacity:1}
 .media.face{display:grid;place-items:center;background:rgba(var(--card-fg-rgb),.035);box-shadow:inset 0 0 0 1px rgba(var(--card-fg-rgb),.3)}
-.media.face span{font-size:clamp(34px,4.4vw,96px);font-weight:350;letter-spacing:-.008em;color:var(--card-fg);transition:color .35s ease}
+.media.face span{font-size:clamp(34px,4.4vw,96px);font-weight:var(--wt);font-variation-settings:var(--big);letter-spacing:var(--big-ls);color:var(--card-fg);transition:color .35s ease}
 .band{position:relative;display:flex;align-items:center;gap:clamp(14px,1.4vw,28px);color:var(--card-fg);
   font-family:var(--mono);font-size:clamp(10px,.74vw,16px);letter-spacing:.08em;text-transform:uppercase;line-height:1.35}
 .band dl{display:flex;flex:1;min-width:0}
@@ -432,7 +434,7 @@ html:not(.has-dock) :is(.plate[data-k="song"],.dock-card){display:none}
   -webkit-mask:url(img/pencil-underline.webp) center/100% 100% no-repeat;mask:url(img/pencil-underline.webp) center/100% 100% no-repeat}
 
 .cap{position:relative;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,6fr);column-gap:var(--gut);align-items:baseline;padding-top:clamp(18px,2.4vh,30px);opacity:var(--c)}
-.cap h2{font-size:calc(clamp(28px,2.6vw,52px) * .801);font-weight:450;letter-spacing:-.008em;line-height:1;text-wrap:balance}
+.cap h2{font-size:var(--title);font-weight:var(--wt);font-variation-settings:var(--big);letter-spacing:var(--big-ls);line-height:1;text-wrap:balance}
 .cap .tt{position:relative;display:inline-block}
 /* a different pencil line under each title, drawn left to right the first time it is seen */
 .t-under{position:absolute;left:-4%;width:110%;max-width:none;top:96%;height:.34em;object-fit:fill;mix-blend-mode:multiply;opacity:.88;pointer-events:none;
@@ -444,7 +446,7 @@ html:not(.has-dock) :is(.plate[data-k="song"],.dock-card){display:none}
 .cap-bee img.flick{transform:scaleX(-1)}
 .cap-bee img.on{opacity:1}
 /* one measure for every plate, set so each description runs exactly three lines */
-.cap p{font-size:calc(clamp(16px,1.18vw,22px) * .899);line-height:1.38;font-weight:400;max-width:var(--capw,50.2ch);text-wrap:pretty;color:#26292a}
+.cap p{font-size:var(--text);line-height:1.38;font-weight:var(--wt);max-width:var(--capw,50.2ch);text-wrap:pretty;color:#26292a}
 /* 11-18 (Ivy's typography pass): the short card blurbs (up to six lines) balance, so no short last line or steps at any
    width; Unicorn's longer one stays pretty (balance only works up to six lines) */
 .plate:not([data-k="uni"]) .cap p{text-wrap:balance}
@@ -580,7 +582,7 @@ html:not(.motion) .plate .frame{box-shadow:0 14px 30px -14px rgba(22,40,28,.4),0
 .closing{position:relative;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gut);padding:clamp(120px,18vh,240px) var(--m) 0;align-items:end;align-content:end;
   min-height:100vh;min-height:100svh}
 .contact{grid-column:1 / span 8;padding-bottom:calc(var(--nw) * .07)}   /* 11-14 (Ivy): closer to the footer line */
-.studio{font-size:calc(clamp(20px,1.6vw,34px) * .899);line-height:1.38;font-weight:400;letter-spacing:-.008em;max-width:var(--studiow,31.9ch);text-wrap:pretty;color:#26292a;
+.studio{font-size:var(--lead);line-height:1.38;font-weight:var(--wt);letter-spacing:-.008em;max-width:var(--studiow,31.9ch);text-wrap:pretty;color:#26292a;
   margin-bottom:clamp(34px,5vh,64px)}   /* 11-14 (Ivy): lower, inside the scene with the flowers */
 .studio .pen{position:relative;white-space:nowrap}
 .ph-only{display:none}
@@ -595,7 +597,7 @@ html:not(.motion) .plate .frame{box-shadow:0 14px 30px -14px rgba(22,40,28,.4),0
 .studio .pen img.u-a{left:-3%;width:106%;top:86%;height:.44em;transform:scaleX(-1) rotate(-.9deg)}
 .studio .pen img.u-b{left:5%;width:88%;top:103%;height:.36em;transform:scaleX(-1) rotate(.7deg)}
 /* one quieter line under the address */
-.quiet{text-wrap:pretty;margin-top:clamp(12px,1.6vh,22px);font-size:calc(clamp(17px,1.25vw,26px) * .899);font-weight:400;color:var(--ink-2);letter-spacing:-.005em}
+.quiet{text-wrap:pretty;margin-top:clamp(12px,1.6vh,22px);font-size:var(--text);font-weight:var(--wt);color:var(--ink-2);letter-spacing:-.005em}
 .stranger{position:relative;display:inline-block}
 /* the garden: a big flower and a small one, each a stop-motion flipbook of the paper dahlias and peonies, and their bees */
 .garden{position:absolute;inset:0;pointer-events:none}   /* no stacking context: the bees inside can sit above the house */
@@ -631,7 +633,7 @@ html:not(.motion) .plate .frame{box-shadow:0 14px 30px -14px rgba(22,40,28,.4),0
 .cloud img{display:block;width:100%;height:auto;filter:brightness(1.1) saturate(.72) drop-shadow(0 18px 16px rgba(40,34,20,.11)) drop-shadow(0 2px 3px rgba(40,34,20,.07))}
 .cloud.far img{opacity:.8;filter:brightness(1.11) saturate(.68) blur(.55px) drop-shadow(0 12px 12px rgba(40,34,20,.07))}
 .cloud.mid img{opacity:.92;filter:brightness(1.1) saturate(.7) blur(.2px) drop-shadow(0 14px 14px rgba(40,34,20,.09)) drop-shadow(0 2px 3px rgba(40,34,20,.05))}
-.contact a.mail{display:inline-block;font-size:calc(clamp(40px,6vw,140px) * .74);font-weight:350;letter-spacing:-.008em;line-height:1;text-decoration:none;white-space:nowrap;margin-left:-.04em}
+.contact a.mail{display:inline-block;font-size:calc(clamp(40px,6vw,140px) * .74);font-weight:var(--wt);font-variation-settings:var(--big);letter-spacing:var(--big-ls);line-height:1;text-decoration:none;white-space:nowrap;margin-left:-.04em}
 .contact a.mail{position:relative;cursor:pointer}
 /* 11-13 (Ivy): the address stays ink on hover; a pencil line draws in under it, calmly, and draws back out */
 .contact a.mail::after{content:"";position:absolute;left:.01em;right:.02em;top:99%;height:.15em;background:currentColor;opacity:.82;transform:scaleX(-1);
@@ -668,7 +670,7 @@ html:not(.motion) .plate .frame{box-shadow:0 14px 30px -14px rgba(22,40,28,.4),0
 .foot .yr{margin-right:0}
 .foot>span:first-child{white-space:nowrap;flex:none}   /* 11-15 (Ivy): "© 2026" never drops to a second line (14-inch laptop) */
 /* 11-13 (Ivy): the promise in sentence case, set like "Don't be a stranger", never shouted */
-.foot .promise{font-family:var(--serif);font-size:calc(clamp(15px,1.05vw,20px) * .899);font-weight:400;letter-spacing:-.005em;text-transform:none;color:var(--ink-2);margin-right:0}
+.foot .promise{font-family:var(--serif);font-size:var(--text);font-weight:var(--wt);letter-spacing:-.005em;text-transform:none;color:var(--ink-2);margin-right:0}
 .foot{align-items:baseline}
 /* the mono face's tiny circled c reads as a smudge: the serif's, a touch larger, sitting on the same baseline */
 .foot span.copy{margin-right:0;font-family:var(--serif);font-size:1.32em;line-height:0;letter-spacing:0;font-weight:400;vertical-align:-.04em}
@@ -683,10 +685,10 @@ a:focus-visible{outline:2px solid var(--green);outline-offset:3px}
   .mark .word{font-size:12cqw}
   .dateline{font-size:12px;top:calc(4.45cqh - 17px)}   /* 11-15 (Ivy): the studio line rides centred in the air above the closed logo, clear of the word */
   .dl-sub{font-size:12px;top:calc(7cqh + 20px)}
-  .thesis{font-size:calc(min(6.4cqh,8.6cqw) * .93)}
+  .thesis{font-size:calc(min(6.4cqh,8.6cqw) * .863)}
   .cap h2{font-size:27px}
   .cap p{font-size:16px}
-  .quiet{font-size:16.5px}
+  .quiet{font-size:16px}
   .guides{grid-template-columns:repeat(4,1fr)}
   .guides span:nth-child(n+5){display:none}
   .ruler{background-size:1px 6px,calc((100% + var(--gut)) / 4) 6px}   /* 11-13: ticks on the phone's four guides, closed at the end */
@@ -732,14 +734,14 @@ a:focus-visible{outline:2px solid var(--green);outline-offset:3px}
   .flip.small{left:36vw;bottom:calc(var(--below,129px) - 93px + 26px)}
   .contact a.mail{font-size:calc(clamp(28px,9vw,44px) * .94)}
   .foot{flex-direction:column;gap:6px}
-  .foot .promise{font-size:15px}
+  .foot .promise{font-size:16px}
   .foot .promise{order:-1}   /* 11-15 (Ivy): © 2026 back on the planetbased.io line */   /* 11-15 (Ivy): phones: the promise first, then planetbased.io, the © 2026 at the bottom */
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 </style>
-<link rel="stylesheet" href="logo/story.css?v=85">
+<link rel="stylesheet" href="logo/story.css?v=86">
 <link rel="stylesheet" href="logo/b-variant.css?v=83">
 <style>
 /* ================= the page colour (11-13, Ivy): green, oatmeal, black on one slider =================
@@ -1415,6 +1417,7 @@ html.boot .pbs{visibility:hidden}
   const beeImgs = [...beeFly.querySelectorAll('img')];
   const brand = mulberry32(8808);
   let beeTimer = null, beeFlying = false, beeFirst = true;
+  const moved = () => { if (window.HeroDock && HeroDock.bees) HeroDock.bees(); };   // it may be up off the card (logo/hero-dock.js)
   function catmull(p0, p1, p2, p3, t) {
     const t2 = t * t, t3 = t2 * t;
     return {
@@ -1456,7 +1459,7 @@ html.boot .pbs{visibility:hidden}
     for (let i = 1; i < line.length; i++) { acc += Math.hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y); L.push(acc); }
     // where the visit is on the line: the point closest to it
     let vi = 0, best = 1e9; line.forEach((q, i) => { const d = Math.hypot(q.x - visit.x, q.y - visit.y); if (d < best) { best = d; vi = i; } });
-    return { line, L, total: acc, visitAt: L[vi], bw, pc0: [(pr.left + pr.right) / 2 - o.left, (pr.top + pr.bottom) / 2 - o.top] };
+    return { line, L, total: acc, visitAt: L[vi], bw, po: [objs.querySelector('.peony').offsetLeft, objs.querySelector('.peony').offsetTop], pc0: [(pr.left + pr.right) / 2 - o.left, (pr.top + pr.bottom) / 2 - o.top] };
   }
   function beeAt(P, d) {
     let i = 1; while (i < P.L.length - 1 && P.L[i] < d) i++;
@@ -1470,7 +1473,8 @@ html.boot .pbs{visibility:hidden}
     let d = 0, frame = 0, visited = false, bob = 0;
     beeFlying = true; beeFly.classList.add('flying');
     // where the peony is now, against where it was when the flight was planned
-    const off = w => { const o = objs.getBoundingClientRect(), pr = objs.querySelector('.peony').getBoundingClientRect(); const K = window.HeroDock ? HeroDock.k : 1; return [(((pr.left + pr.right) / 2 - o.left) / K - P.pc0[0]) * w, (((pr.top + pr.bottom) / 2 - o.top) / K - P.pc0[1]) * w]; };
+    const off = w => { if (window.HeroDock && HeroDock.loose) { const e = objs.querySelector('.peony'); return [(e.offsetLeft - P.po[0]) * w, (e.offsetTop - P.po[1]) * w]; }   // 12-25: the hero is in the air: go by where the flower sits on the card
+      const o = objs.getBoundingClientRect(), pr = objs.querySelector('.peony').getBoundingClientRect(); const K = window.HeroDock ? HeroDock.k : 1; return [(((pr.left + pr.right) / 2 - o.left) / K - P.pc0[0]) * w, (((pr.top + pr.bottom) / 2 - o.top) / K - P.pc0[1]) * w]; };
     const near = () => clamp(1 - Math.abs(d - P.visitAt) / (P.total * .35));
     const step = () => {
       // brisk on the way to the flower, lazier after the nectar
@@ -1483,10 +1487,10 @@ html.boot .pbs{visibility:hidden}
           if (k++ >= n) { beeTimer = setTimeout(step, 300); return; }
           frame ^= (brand() < .35 ? 1 : 0); beeImgs.forEach((im, i) => im.classList.toggle('on', i === frame));
           const jx = (brand() - .5) * P.bw * .08, jy = (brand() - .5) * P.bw * .06, rr = (brand() - .5) * 12;
-          const f = off(1); beeFly.style.transform = `translate(${(q0.x + f[0] - P.bw / 2 + jx).toFixed(1)}px,${(q0.y + f[1] - P.bw / 2 + jy).toFixed(1)}px) rotate(${rr.toFixed(1)}deg) scaleX(${brand() < .5 ? 1 : -1})`;
+          const f = off(1); beeFly.style.transform = `translate(${(q0.x + f[0] - P.bw / 2 + jx).toFixed(1)}px,${(q0.y + f[1] - P.bw / 2 + jy).toFixed(1)}px) rotate(${rr.toFixed(1)}deg) scaleX(${brand() < .5 ? 1 : -1})`; moved();
           beeTimer = setTimeout(shuffle, 240 + brand() * 220);
         };
-        const f0 = off(1); beeFly.style.transform = `translate(${(q0.x + f0[0] - P.bw / 2).toFixed(1)}px,${(q0.y + f0[1] - P.bw / 2).toFixed(1)}px) scaleX(${q0.dx > 0 ? -1 : 1})`;
+        const f0 = off(1); beeFly.style.transform = `translate(${(q0.x + f0[0] - P.bw / 2).toFixed(1)}px,${(q0.y + f0[1] - P.bw / 2).toFixed(1)}px) scaleX(${q0.dx > 0 ? -1 : 1})`; moved();
         beeTimer = setTimeout(shuffle, 260);
         return;
       }
@@ -1496,7 +1500,7 @@ html.boot .pbs{visibility:hidden}
       bob = (brand() - .5) * P.bw * .08;
       const face = q.dx > 0 ? -1 : 1;                                          // both flying bees face left in the art
       const tilt = clamp(Math.atan2(q.dy, Math.abs(q.dx) + 1e-6) * 180 / Math.PI * .5, -12, 12) * (q.dx > 0 ? 1 : -1);
-      const fq = off(near()); beeFly.style.transform = `translate(${(q.x + fq[0] - P.bw / 2).toFixed(1)}px,${(q.y + fq[1] - P.bw / 2 + bob).toFixed(1)}px) rotate(${tilt.toFixed(1)}deg) scaleX(${face})`;
+      const fq = off(near()); beeFly.style.transform = `translate(${(q.x + fq[0] - P.bw / 2).toFixed(1)}px,${(q.y + fq[1] - P.bw / 2 + bob).toFixed(1)}px) rotate(${tilt.toFixed(1)}deg) scaleX(${face})`; moved();
       if (d >= P.total) { beeFlying = false; beeFly.classList.remove('flying'); scheduleBee(); return; }
       beeTimer = setTimeout(step, wait);
     };
@@ -2466,7 +2470,7 @@ html.boot .pbs{visibility:hidden}
   };
 })();
 </script>
-<script src="logo/hero-dock.js?v=3"></script>
+<script src="logo/hero-dock.js?v=4"></script>
 <script src="breeze/hand.js?v=21"></script>
 <script src="breeze/copied.js?v=13"></script>
 <script src="breeze/tapme.js?v=13"></script>   <!-- 11-18 (Ivy): the hero's "⟵ tap!" -->
