@@ -383,7 +383,7 @@ html.dock-ph .dock-card .frame{box-shadow:none}
 /* the soft shadows under the cutouts while they are up */
 .dock-shade{position:absolute;inset:0;pointer-events:none;display:none;z-index:5;opacity:calc(.4 - .24 * var(--h-o,0));--sh:color-mix(in srgb,rgb(10,22,15),rgb(84,60,34) calc(var(--h-o,0) * 100%))}   /* 12-23 (Ivy): lighter paint, lighter shadow; it follows the slider */
 .dock-shade i{position:absolute;border-radius:50%;will-change:transform,opacity;background:radial-gradient(closest-side,color-mix(in srgb,var(--sh) 55%,transparent),color-mix(in srgb,var(--sh) 47%,transparent) 20%,color-mix(in srgb,var(--sh) 31%,transparent) 42%,color-mix(in srgb,var(--sh) 14%,transparent) 64%,color-mix(in srgb,var(--sh) 4%,transparent) 84%,transparent)}
-:is(.plate[data-k="song"],.dock-card) .band dl div:first-child{flex:1.2 1 0}:is(.plate[data-k="song"],.dock-card) .band dl div.tools{flex:2.7 1 0}:is(.plate[data-k="song"],.dock-card) .band dl div:nth-child(3){flex:1.1 1 0}
+@media (min-width:760px){:is(.plate[data-k="song"],.dock-card) .band dl div:first-child{flex:1.2 1 0}:is(.plate[data-k="song"],.dock-card) .band dl div.tools{flex:2.7 1 0}:is(.plate[data-k="song"],.dock-card) .band dl div:nth-child(3){flex:1.1 1 0}}
 :is(.plate[data-k="song"],.dock-card) .band dl div:first-child dd{text-transform:none}   /* planetbased.io is always lowercase */
 
 /* ---------- work ---------- */
@@ -710,9 +710,12 @@ a:focus-visible{outline:2px solid var(--green);outline-offset:3px}
   .bee-fly{width:6.4cqh}
   .work{row-gap:96px}
   .plate,.plate[data-k="bee"],.plate[data-k="bio"]{grid-column:1 / -1}
-  .band dl div:nth-child(2){display:none}
-  .band dd{white-space:normal;overflow:visible}
-  .band dl div:first-child{flex:1.4 1 0}
+  /* 12-26 (Ivy): phones: only the date and the status, with a line joining them; the project's name is right under the card. The labels stay for screen readers */
+  .band .hole,.band dl div:nth-child(-n+2),.band dl div + div::before{display:none}
+  .band dl{align-items:center;gap:14px}
+  .band dl::before{content:"";order:1;flex:1;height:1px;background:var(--card-fg);opacity:.38}
+  .band dl div:nth-child(n+3){flex:none;padding:0}.band dl div:last-child{order:2}
+  .band dt{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
   .cap{grid-template-columns:1fr;row-gap:10px}
   .contact,.home{grid-column:1 / -1}
   .home{justify-self:end;margin-top:64px}
@@ -2481,7 +2484,7 @@ html.boot .pbs{visibility:hidden}
 <script src="logo/hero-dock.js?v=7"></script>
 <script src="breeze/hand.js?v=21"></script>
 <script src="breeze/copied.js?v=13"></script>
-<script src="breeze/tapme.js?v=14"></script>   <!-- 11-18 (Ivy): the hero's "⟵ tap!" -->
+<script src="breeze/tapme.js?v=15"></script>   <!-- 11-18 (Ivy): the hero's "⟵ tap!" -->
 <script src="breeze/cardsound.js?v=19"></script>
 <script src="breeze/gold.js?v=10"></script>
 <script src="breeze/breeze.js?v=12"></script>

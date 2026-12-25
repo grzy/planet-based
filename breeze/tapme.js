@@ -197,6 +197,9 @@ window.TM_LOCK = window.TM_LOCK || 'tap-note-arrow';
   // 11-18 (Ivy): on "⟵ tap!" the arrow and the "!" stem drawn ~18% smaller; each about the end nearest the word (the "!"
   // about its foot), so the arrow-to-word and word-to-"!" gaps hold; the dot stays its size
   const GSCALE = { 'tap-bang-arrow': { '⟵': [.82, 2.65, .7], '⟶': [.82, .1, .7], '!': [.82, .2, .64] }, 'tap-note-arrow': { '⟵': [.82, 2.65, .7], '⟶': [.82, .1, .7] } };
+  // 12-26 (Ivy): desktop: "tap" and the note a little smaller, the arrow as it was: the whole mark shrinks and the arrow is drawn that much
+  // larger, about its end at the word, so the gap between them holds and its head stays where it was by the sun
+  const WORD = .86;
   const pick = () => { if (window.TM_LOCK) return window.TM_LOCK; const q = location.search.match(/[?&]tm=([a-z-]+)/); let v = q && q[1]; if (!VARS[v]) { try { v = localStorage.getItem('tm-variant-3'); } catch (e) {} } return VARS[v] ? v : 'tap-note-arrow'; };
   function variant(m, B, s, cx, cy, sw) {
     // 11-18 (phones): there is no room left of the sun for "tap ♪ ⟶" at the size of "copied" (it shrank and its arrow ran
@@ -230,18 +233,18 @@ window.TM_LOCK = window.TM_LOCK || 'tap-note-arrow';
       return { H: up.H, x: Math.max(10, cx - R * .4 - 14 * k), y: cy + R + 10, w: up.w };   // last resort: under the sun
     }
 
-    const v = pick(), H0 = window.pbHand('⟵ tap me'), k = m.w / H0.w, pad = 6 * k, R = sw / 2;
-    const h0 = H0.h * k, midY = m.y + h0 / 2;
+    const v = pick(), H0 = window.pbHand('⟵ tap me'), k0 = m.w / H0.w, k = k0 * WORD, pad = 6 * k, R = sw / 2;
+    const h0 = H0.h * k0, midY = m.y + h0 / 2;
     const edge = (y, side) => cx + side * Math.sqrt(Math.max(0, R * R - (y - cy) * (y - cy)));
-    const gap = m.x + pad - edge(midY, 1);                      // the open green between the rays and her arrowhead
+    const gap = m.x + 6 * k0 - edge(midY, 1);                      // the open green between the rays and her arrowhead
     const arrow = /arrow/.test(v);
     const nud = NUDGE[v];
-    const opt = (sh) => Object.assign(sh ? { shift: sh } : {}, GSCALE[v] ? { gscale: GSCALE[v] } : {});
+    const opt = (sh) => Object.assign(sh ? { shift: sh } : {}, GSCALE[v] ? { gscale: Object.fromEntries(Object.entries(GSCALE[v]).map(([c, g]) => [c, /[⟵⟶]/.test(c) ? [g[0] / WORD, g[1], g[2]] : g])) } : {});
     let text = VARS[v], H = window.pbHand(text, opt(nud)), w = H.w * k, h = H.h * k, y = midY - h / 2;
     if (GSCALE[v]) { const Hr = window.pbHand(text, nud ? { shift: nud } : {}); y = midY - Hr.h * k / 2 + (Hr.oy - H.oy) * k; }   // the words stay at the height they had
     // no arrow: a word needs more air than an arrowhead; about the width of its own "a" off the rays (~7% of the sun)
     const air = arrow ? gap : Math.max(gap, sw * .07);
-    let x = arrow ? m.x - (GSCALE[v] ? sw * .008 : 0) : edge(midY, 1) + air - pad;   // the smaller arrowhead sits ~3 px further off; brought back in
+    let x = arrow ? m.x + 6 * (k0 - k) - (GSCALE[v] ? sw * .008 : 0) : edge(midY, 1) + air - pad;   // the smaller arrowhead sits ~3 px further off; brought back in
     if (x + w > B.W - 8) {                                      // off the right edge: the sun's left side, mirrored
       if (arrow) { text = text.replace('⟵ ', '') + ' ⟶'; const ms = nud ? [-nud[0], nud[1]] : null; H = window.pbHand(text, opt(ms)); w = H.w * k; h = H.h * k; y = midY - h / 2;
         if (GSCALE[v]) { const Hr = window.pbHand(text, ms ? { shift: ms } : {}); y = midY - Hr.h * k / 2 + (Hr.oy - H.oy) * k; } }
