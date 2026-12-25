@@ -28,6 +28,12 @@
   // label strip and the card's shadow sliding up to meet it
   const frame = card.querySelector('.frame'), pic = card.querySelector('.media'), band = card.querySelector('.band'), cast = document.createElement('div'); cast.className = 'dock-cast'; card.prepend(cast);
   let ph = false, lastW = 0, posed = false, short = false;
+  // 12-26 (Ivy, on her iPhone: "quite glitchy"): iPhone Safari sends scroll messages unevenly, and it redraws a layer whenever the
+  // stack of layers changes. So on phones, once the hero has settled, everything stays in its moving form the whole time (at the top it is
+  // the same picture, flat); the card glides after the finger on every frame (GLIDE: how far behind, in ms); and it lets go of the
+  // window exactly where the page's own scrolling takes over, with no last stretch of ours to keep in step
+  const GLIDE = 60;
+  let ready = false, glide = 0, glideT = 0, movedAt = 0;
   const LIFT = 110;      // px: how softly the card picks up the page's own speed as it lets go (and gives it back on the way up)
   const TIP = 54, SPIN = 9, STAND = .84;   // how far the card tips back and turns (deg), and how far through it is standing again
   // the cutouts: when each one leaves, how it spins, its own resting angle, how high it floats (of the hero's height), when it drops;
@@ -68,7 +74,7 @@
     const h = lerp(G.H, G.h1, e), T = G.T, up = ((G.H - h) * G.k1).toFixed(2) + 'px';
     if (!posed) { posed = true; [band, cast, art.mark, ...T.els.map(t => t.el)].forEach(x => { if (x) x.style.willChange = 'transform'; }); }
     frame.style.clipPath = `inset(-1px -1px ${up} -1px)`; pic.style.clipPath = `inset(-2px -2px ${up} -2px)`; band.style.transform = cast.style.transform = `translate(0px,-${up})`;
-    hero.style.clipPath = `inset(0 0 ${(G.full - h).toFixed(2)}px 0)`;
+    hero.style.clipPath = `inset(0 0 ${s > 0 ? (G.full - h).toFixed(2) : 0}px 0)`;
     const z = lerp(1, T.s, e), foot = h - lerp(G.H - T.y, T.x, e);                // the headline and the slider hold on to the foot
     const zw = lerp(1, T.s * WORDS, e);                                           // the headline sits as far above the slider as the slider's own size asks, and starts on the same edge
     T.els.forEach(t => { const zz = t.bar ? z : zw; t.el.style.transformOrigin = '0 0'; t.el.style.transform = `translate(${(T.x + (t.x - T.x) * zz - t.x).toFixed(2)}px,${(foot + (t.b - T.y) * z - t.h * zz - t.y).toFixed(2)}px) scale(${zz.toFixed(4)})`; });
@@ -84,21 +90,6 @@
   }
   function flyTo(at, near, m) {                                                   // the roaming bee: its path is drawn for the tall hero, so it is squeezed to fit; at the peony it goes with the peony
     const c = middle(peony), q = spot(peony, c); return { d: lerp(at.y * (G.h1 / G.H - 1), q.d, near) * m, e: lerp(1, lerp(BEE_S, q.e, near), m) };
-  }
-  function landed() {
-    short = true; shape(1); objs.style.overflow = 'visible'; objs.style.clipPath = `inset(0 -48px ${G.under.toFixed(2)}px 0)`;   // the big flower may lap over the card's edge, like paper
-    PARTS.forEach(p => {
-      const c = middle(p), q = spot(p, c), z = `scale(${q.e.toFixed(4)})`;
-      p.el.style.transformOrigin = pivot(c.w / 2, c.h / 2, q.d); p.el.style.transform = `${z} ${p.own}${by(q.d)}`;
-      if (p.sel === '.sun') note(1, c, q);
-      if (bee && p.sel === '.dahlia') {
-        const bw = bee.offsetWidth / 2, bh = bee.offsetHeight / 2, qx = bee.offsetLeft + bw - c.x, qy = bee.offsetTop + bh - c.y;
-        bee.style.transformOrigin = pivot(bw - qx, bh - qy, q.d); bee.style.transform = `${z} translate(${qx.toFixed(1)}px,${qy.toFixed(1)}px) rotate(-12deg) translate(${(-qx).toFixed(1)}px,${(-qy).toFixed(1)}px)${by(q.d)}`;
-      }
-    });
-    if (fly && peony && fly.classList.contains('flying')) {
-      const a = bird(), q = flyTo(a.at, a.near, 1); wrap.style.transformOrigin = `${a.at.x.toFixed(1)}px ${a.at.y.toFixed(1)}px`; wrap.style.transform = `translate(0px,${q.d.toFixed(2)}px) scale(${q.e.toFixed(4)})`;
-    }
   }
   function unshape() {
     short = false; if (!posed) return; posed = false;
@@ -119,7 +110,7 @@
     run.style.height = H + 'px'; run.style.marginBottom = '0px';
     const t = run.getBoundingClientRect(), f = slot.getBoundingClientRect(), m = media.getBoundingClientRect(), px = v => Math.round(v * devicePixelRatio) / devicePixelRatio;
     const k1 = m.width / W, bx = m.left - f.left, by = m.top - f.top, tall = ph ? cap.getBoundingClientRect().bottom - f.top : f.height;   // phones: the card and its words are centred together
-    const land = Math.max(24, (seen - tall) / 2), S = Math.max(1, f.top - t.top - land), D = Math.min(LIFT, S * .15), S2 = S + D;
+    const land = Math.max(24, (seen - tall) / 2), S = Math.max(1, f.top - t.top - land), D = ph ? 0 : Math.min(LIFT, S * .15), S2 = S + D;
     run.style.height = H + S2 + 'px'; run.style.marginBottom = -S2 + 'px';        // the hero holds for S2 px of scroll; the cards stay where they were
     card.style.width = f.width + 'px'; card.style.height = f.height + 'px';
     card.style.transform = `translate(${-bx / k1}px,${-by / k1}px) scale(${1 / k1})`;   // the frame, round the full-size hero
@@ -139,12 +130,13 @@
 
   function paint() {
     if (!G || bare) return;
-    card.style.visibility = s > 0 ? 'visible' : '';
-    if (s <= 0) { strip(); cap.style.opacity = 0; doc.classList.remove('dock-far'); return; }
-    const u = clamp(s / G.S), l = Math.max(0, s - (G.S2 - 2 * G.D)), lift = l * l / (4 * G.D);
-    if (u >= 1) { settle(); if (ph) landed(); k = G.k1; rig.style.transform = `translate3d(${G.X}px,${(G.Y - lift).toFixed(3)}px,0) scale(${G.k1.toFixed(6)})`; }
+    card.style.visibility = s > 0 ? 'visible' : ''; if (ph) card.style.opacity = s > 0 ? 1 : '';
+    if (s <= 0 && !(ph && ready)) { strip(); cap.style.opacity = 0; doc.classList.remove('dock-far'); return; }
+    const u = clamp(s / G.S), l = Math.max(0, s - (G.S2 - 2 * G.D)), lift = G.D ? l * l / (4 * G.D) : 0;
+    if (ph) { tip(u, 0); short = u >= 1; }
+    else if (u >= 1) { settle(); k = G.k1; rig.style.transform = `translate3d(${G.X}px,${(G.Y - lift).toFixed(3)}px,0) scale(${G.k1.toFixed(6)})`; }
     else tip(u, lift);
-    cap.style.opacity = smooth(G.S - G.D * .6, G.S2, s).toFixed(3);
+    cap.style.opacity = (ph ? smooth(G.S - 70, G.S, s) : smooth(G.S - G.D * .6, G.S2, s)).toFixed(3);
     doc.classList.toggle('dock-far', s > G.S * .45);                              // the hero's small line leaves: the card's title says it
     if (!inked && s >= G.S2 - 2) { inked = true; cap.classList.add('inked'); }
   }
@@ -170,7 +162,7 @@
       const el = p.el, w = el.offsetWidth, h = el.offsetHeight, c = { x: el.offsetLeft + w / 2 + p.tx, y: el.offsetTop + h / 2 + p.ty }, q = pose(p, c, h, ph && spot(p, { ...c, w })), { up, T } = q;
       el.style.willChange = 'transform'; el.style.transform = T + ' ' + p.own + (ph ? by(q.go) : ''); if (ph) el.style.transformOrigin = pivot(w / 2, h / 2, q.go);
       if (ph && p.sel === '.sun') note(q.m, { ...c, w }, spot(p, { ...c, w }));
-      const own = (1 - Math.round(up * 14) * .05).toFixed(2); if (p.o !== own) { p.o = own; el.style.setProperty('--own', own); }   // its edge shadow stays behind on the card
+      const own = (ph ? 1 - Math.round(up * 4) * .175 : 1 - Math.round(up * 14) * .05).toFixed(2); if (p.o !== own) { p.o = own; el.style.setProperty('--own', own); }   // its edge shadow stays behind on the card
       shadow(i, c, w, h, q, .85);
       if (bee && p.sel === '.dahlia') {                                           // the bee rides its flower
         const bw = bee.offsetWidth / 2, bh = bee.offsetHeight / 2, qx = bee.offsetLeft + bw - c.x, qy = bee.offsetTop + bh - c.y;
@@ -194,19 +186,26 @@
     const q = pose(p, c, hh, ph && peony && flyTo(at, near, 1)), { W, H } = G, out = at.x < 0 || at.x > W || at.y < 0 || at.y > H;
     wrap.style.willChange = 'transform'; wrap.style.transformOrigin = `${c.x.toFixed(1)}px ${c.y.toFixed(1)}px`;
     wrap.style.transform = `${ph ? by(q.go) + ' ' : ''}${q.T} translateZ(${(q.up * 6).toFixed(2)}px) scale(${(1 + q.up * .45 * (1 - near)).toFixed(4)})`;   // small and far up the card: it comes a little nearer than the table's tilt would show
-    wrap.style.opacity = out ? (1 - smooth(.55, .9, u)).toFixed(3) : '';          // still off the card's edge as it lands: gone before the card clips it
-    wrap.style.setProperty('--own', (1 - q.up * .7).toFixed(2));
+    wrap.style.opacity = ph && u >= 1 ? (1 - smooth(0, 26, -(at.y + q.go))).toFixed(3) : out ? (1 - smooth(.55, .9, u)).toFixed(3) : '';          // still off the card's edge as it lands: gone before the card clips it
+    if (!ph) wrap.style.setProperty('--own', (1 - q.up * .7).toFixed(2));
     shadow(PARTS.length, at, w, h, q, .8 * (1 - near) * (out ? 0 : 1));
   }
+  function follow1(now) {                                                         // phones: one frame of the glide
+    const dt = Math.min(50, Math.max(1, now - glideT)), to = where(); glideT = now;
+    s += (to - s) * (1 - Math.exp(-dt / GLIDE)); if (Math.abs(to - s) < .3) s = to;
+    paint(); glide = s !== to || now - movedAt < 160 ? requestAnimationFrame(follow1) : 0;
+  }
   const kick = () => {
-    if (!on) return; clearTimeout(idle); idle = setTimeout(() => { rig.style.willChange = ''; }, 260);   // at rest the layer hint goes, so the card is drawn sharp at its size
+    if (!on) return;
+    if (ph) { movedAt = performance.now(); if (!glide && where() !== s) { glideT = movedAt - 16; glide = requestAnimationFrame(follow1); } return; }
+    clearTimeout(idle); idle = setTimeout(() => { rig.style.willChange = ''; }, 260);   // at rest the layer hint goes, so the card is drawn sharp at its size
     if (where() === s || raf) return;
     raf = requestAnimationFrame(() => { raf = 0; s = where(); rig.style.willChange = 'transform'; paint(); });
   };
   const box = () => { const r = hero.getBoundingClientRect(); return short ? { left: r.left, right: r.right, top: r.top, bottom: r.top + G.h1 * k, height: G.h1 * k } : r; };   // phones, landed: only the picture, never the green tucked behind the page
   function inside(e) { if (!on || s <= 0) return true; const r = box(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }
   function awake() { if (!on || !G || s < G.S - 1) return false; const r = box(); return Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) > r.height * .6; }
-  const bees = () => { if ((loose || short) && !bare && !raf) paint(); };                    // its flight took a step: keep the lift under it
+  const bees = () => { if ((loose || short) && !bare && !raf && !glide) paint(); };                    // its flight took a step: keep the lift under it
   function follow(ms) { if (!short) return; const t0 = performance.now(), f = now => { bees(); if (now - t0 < ms) requestAnimationFrame(f); }; requestAnimationFrame(f); }   // a flower is being slid for you (a shared song)
   window.HeroDock = { flat, inside, awake, measure, bees, follow, get loose() { return loose; }, get short() { return short; }, get slide() { return short ? SLIDE : 1; }, get text() { return short ? G.T.s : 1; }, get bar() { return short && G.T.bar ? reach(WORDS) : 1; }, get k() { return bare ? 1 : k; }, get p() { return G ? s / G.S2 : 0; }, get on() { return on; }, get span() { return G ? G.S2 : 0; } };
 
@@ -216,6 +215,9 @@
   let rz = 0, rq = 0;
   addEventListener('resize', () => { if (ph && on && innerWidth === lastW) return; lastW = innerWidth; if (!rq) rq = requestAnimationFrame(() => { rq = 0; measure(); }); clearTimeout(rz); rz = setTimeout(measure, 280); });
   [WIDE, PHONE, CALM].forEach(q => q.addEventListener('change', measure));
+  // as soon as the entrance is over (people scroll before the logo has folded), phones keep everything in its moving form
+  const arm = () => { if (ready) return; ready = true; doc.classList.add('dock-ready'); if (ph && on && !glide) paint(); };
+  const soon = setInterval(() => { if (!window.__heroSettled) return; clearInterval(soon); setTimeout(arm, 250); }, 150);
   if (document.fonts) document.fonts.ready.then(measure);
   addEventListener('load', measure); addEventListener('pageshow', e => { if (e.persisted) measure(); });
   lastW = innerWidth; measure();

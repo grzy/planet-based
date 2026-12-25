@@ -376,6 +376,9 @@ html:not(.has-dock) :is(.plate[data-k="song"],.dock-card){display:none}
 .dock-ph .dock-cast{display:block;position:absolute;left:0;right:0;bottom:0;box-shadow:0 14px 30px -14px rgba(22,40,28,.4),0 2px 6px -2px rgba(22,40,28,.26)}
 html.dock-ph[data-page="dark"] .dock-cast{box-shadow:0 14px 30px -14px rgba(0,0,0,.6),0 2px 6px -2px rgba(0,0,0,.45)}
 html.dock-ph .dock-card .frame{box-shadow:none}
+/* phones: drawn ahead of the first scroll (behind the hero, all but invisible), so nothing has to be drawn mid-move */
+.dock-ph.dock-ready .dock-card{visibility:visible!important;opacity:.01}
+.dock-ph.dock-ready :is(.dock-rig,.dock-card,.dock-card .band,.dock-cast,.hero,.hero .mark,.hero .thesis,.hero .pbs,.objs :is(.peony,.dahlia,.sun,.bee-rest,.bee-lift)){will-change:transform}
 .dock-ph .dock-card .band::before{content:"";position:absolute;left:-1px;right:-1px;top:0;height:1px;background:rgba(var(--card-fg-rgb),.34);opacity:calc(1 - var(--h-o,0))}
 .has-dock .plate[data-k="song"] .frame{visibility:hidden}   /* the card's place on the page; the rig comes to it */
 :is(.plate[data-k="song"],.dock-card) .media{background:none}
@@ -1000,7 +1003,7 @@ html.boot .pbs{visibility:hidden}
               </div>
             </div>
           </div>
-          <div class="cap"><h2><span class="tt"><a class="go" href="https://dandsbees.com/" target="_blank" rel="noopener">Beekeeper</a><img class="t-under" src="img/pencil-under-2.webp" alt="" aria-hidden="true" width="63" height="21"><span class="cap-bee" id="capBee" aria-hidden="true"><img src="img/bee-2.webp" alt="" class="on"><img src="img/bee-1.webp" alt="" class="flick"></span></span></h2><p>A website for a beekeeper who sells honey and answers swarm calls, moving the bees somewhere safe instead of exterminating them.</p></div>
+          <div class="cap"><h2><span class="tt"><a class="go" href="https://dandsbees.com/" target="_blank" rel="noopener">Beekeeper</a><img class="t-under" src="img/pencil-under-2.webp" alt="" aria-hidden="true" width="63" height="21"><span class="cap-bee" id="capBee" aria-hidden="true"><img src="img/bee-2.webp" alt="" class="on"><img src="img/bee-1.webp" alt="" class="flick"></span></span></h2><p>Walk the meadow with a shaggy hound and listen for the bees. A website for a beekeeper who sells raw honey and answers swarm calls, moving the bees somewhere safe instead of exterminating&nbsp;them.</p></div>
         </article>
 
         <article class="plate" data-k="wall">
@@ -2481,7 +2484,7 @@ html.boot .pbs{visibility:hidden}
   };
 })();
 </script>
-<script src="logo/hero-dock.js?v=7"></script>
+<script src="logo/hero-dock.js?v=8"></script>
 <script src="breeze/hand.js?v=21"></script>
 <script src="breeze/copied.js?v=13"></script>
 <script src="breeze/tapme.js?v=15"></script>   <!-- 11-18 (Ivy): the hero's "⟵ tap!" -->
