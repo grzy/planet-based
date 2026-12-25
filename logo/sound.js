@@ -411,7 +411,7 @@
   const atRest = () => {
     const y = window.scrollY || document.documentElement.scrollTop || 0;
     if (innerWidth >= 760) return y < 8 || !!(window.HeroDock && HeroDock.awake());   // 12-23: and once it sits in its card
-    const h = document.querySelector('.hero'); return y < (h ? h.offsetHeight : innerHeight) * .45;
+    const h = document.querySelector('.hero'); return y < (h ? h.offsetHeight : innerHeight) * .45 || !!(window.HeroDock && HeroDock.awake());   // 12-26: phones too
   };
   let wasRest = true;
   // 11-14 (Ivy): leaving the hero no longer cuts the sound: what is already ringing finishes on its own decay (3 s at most);

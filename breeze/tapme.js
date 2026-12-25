@@ -289,7 +289,7 @@ window.TM_LOCK = window.TM_LOCK || 'tap-note-arrow';
   addEventListener('pointerdown', e => {
     if (PLACE || tapped || e.button > 0) return;
     const hero = document.querySelector('.hero'), r = hero && hero.getBoundingClientRect();
-    if (!r || e.clientY < r.top || e.clientY > r.bottom) return;
+    if (!r || e.clientY < r.top || e.clientY > r.bottom || (window.HeroDock && !HeroDock.inside(e))) return;
     if (e.target.closest && e.target.closest('a,button,input')) return;
     tapped = true; timers.forEach(clearTimeout); timers = [];
     if (state === 'shown') gone(true);

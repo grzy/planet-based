@@ -271,13 +271,14 @@
       });
       o.addEventListener('pointermove', e => {
         if (!drag || drag.o !== o) return;
-        const hr = hero.getBoundingClientRect(), orr = o.getBoundingClientRect(), m0 = parseFloat(o.style.marginTop) || 0, lim = hero.clientHeight * .22, K = (window.HeroDock ? HeroDock.k : 1);
+        const hr = hero.getBoundingClientRect(), orr = o.getBoundingClientRect(), m0 = parseFloat(o.style.marginTop) || 0, lim = hero.clientHeight * .22, wide = !!(window.HeroDock && HeroDock.short), K = (window.HeroDock ? HeroDock.k * HeroDock.slide : 1);   // 12-26: on the phone's card the whole string is short: every step of it is still there, closer together
         // up only as far as clears the top line, down only as far as stays inside the hero
-        const top = Math.min(lim, Math.max(0, (orr.top - hr.top) / K - m0 - hero.clientHeight * .14)), bot = Math.min(lim, Math.max(0, (hr.bottom - orr.top) / K + m0 - orr.height / K * .55));   // down until about half of it has slipped under the hero's edge
+        const top = wide ? lim : Math.min(lim, Math.max(0, (orr.top - hr.top) / K - m0 - hero.clientHeight * .14)), bot = wide ? lim : Math.min(lim, Math.max(0, (hr.bottom - orr.top) / K + m0 - orr.height / K * .55));   // down until about half of it has slipped under the hero's edge
         const m = Math.max(-top, Math.min(bot, drag.m0 + (e.clientY - drag.y0) / K));   // up only as far as clears the top line
         setY(o, m);
         // the resting bee rides its flower: it moves with the dahlia, so it is never left on empty air
         if (s.sel === '.dahlia') { const r = document.querySelector('.objs .bee-rest'); if (r) setY(r, m); }
+        if (wide) HeroDock.bees();
         if (Math.abs(e.clientY - drag.y0) > 4) drag.moved = true;
         // a melodic run: every step of the tuning the flower passes sounds, in order (a sun drag moves its choir)
         const st = stepAt(m);
@@ -327,9 +328,10 @@
   function setObj(sel, step, ms = 360) {
     const o = document.querySelector('.objs ' + sel); if (!o) return;
     const m = (10 - step) / 7 * limOf(), hr = hero.getBoundingClientRect(), r = o.getBoundingClientRect(), m0 = parseFloat(o.style.marginTop) || 0;
-    const top = Math.max(0, r.top - m0 - hr.top - hero.clientHeight * .14), bot = Math.max(0, hr.bottom - (r.bottom - m0) - 6), mm = Math.max(-top, Math.min(bot, m));
+    const wide = !!(window.HeroDock && HeroDock.short), top = wide ? limOf() : Math.max(0, r.top - m0 - hr.top - hero.clientHeight * .14), bot = wide ? limOf() : Math.max(0, hr.bottom - (r.bottom - m0) - 6), mm = Math.max(-top, Math.min(bot, m));
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     [o, sel === '.dahlia' && document.querySelector('.objs .bee-rest')].forEach(el => { if (!el) return; el.style.transition = reduce ? '' : `margin-top ${ms}ms cubic-bezier(.65,0,.35,1),margin-bottom ${ms}ms cubic-bezier(.65,0,.35,1)`; setY(el, mm); });
+    if (wide) HeroDock.follow(ms + 60);
   }
   let rz = 0;
   addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!layer) return; const keep = live; positions(); live = keep; const op = baseOp; layer.remove(); layer = null; mountLines(op); }, 150); });
