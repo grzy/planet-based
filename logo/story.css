@@ -342,8 +342,8 @@ html.hs[data-type="dark"]:not([data-page="dark"]) .reveal .hero .hs-hint.stay{an
 /* 11-19 (Ivy): the hint is never gold: the ground's own ink, the thesis colour (cream on green and dark, ink on oat) */
 .hero p.hs-hint{color:var(--oat)}   /* the hero type's own colour (.art), which follows the ground */
 /* phones: the open word runs under the studio line, so the closed logo sits 12 px lower than the one margin (the word
-   then clears the studio line by ~16 px), and the hint (in the same top row) steps aside while the word is open */
+   then clears the studio line by ~16 px). 12-25 (Ivy): the hint no longer steps aside for the open word: it left that row
+   long ago, and hiding it made it appear, vanish on the tap and come back. It arrives once and leaves once */
 @media (max-width:759px){
   .hs-b .hero .mark,.hs-c .hero .mark{top:calc(var(--m) + 12px)!important}
-  .hero:has(.mark.hl-open) .hs-hint{opacity:0!important;transition:opacity .25s ease}
 }
